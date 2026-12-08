@@ -1,0 +1,3407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petrio Quests</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=MedievalSharp&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#130f0b;--panel:#2b2118;--p2:#3b2d20;--line:#6b5236;--text:#f1e4c3;--dim:#b39b74;--gold:#e0b341;--teal:#6fbf73;--pink:#c43d4b;--red:#d9534f;--violet:#9a3b2f;--ink:#2a1c10;
+color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:linear-gradient(#0c0906,#1c1510 50%,#1c1510);color:var(--text);font-family:'VT323',ui-monospace,Menlo,monospace;font-size:22px;line-height:1.15;min-height:100vh}
+.wrap{max-width:660px;margin:0 auto;padding:0 12px 110px}
+h1,h2,.px,.stat b,.chip,.n{font-family:'Press Start 2P',ui-monospace,monospace;font-weight:400}
+.scene{position:relative;margin:0 -12px;height:150px;overflow:hidden;border-bottom:4px solid #000;box-shadow:0 4px 0 var(--gold)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.tw{animation:tw 2.4s steps(2) infinite}
+@keyframes tw{50%{opacity:.2}}
+.bob{animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-1px)}}
+.title{position:absolute;left:140px;top:10px}
+.title h1{font-family:'MedievalSharp','Press Start 2P',serif;font-size:30px;margin:0;color:var(--gold);text-shadow:3px 3px 0 #000,-1px -1px 0 #000;line-height:1.1;letter-spacing:1px}
+.title small{display:block;color:#f1e4c3;font-size:21px;margin-top:2px;text-shadow:2px 2px 0 #000}
+.bubble{position:absolute;right:10px;bottom:10px;max-width:50%;background:#f1e4c3;color:var(--ink);padding:6px 9px;border:4px solid #000;font-size:20px;box-shadow:4px 4px 0 #000}
+.box{background:var(--panel) repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 2px,transparent 2px 12px);border:4px solid #000;box-shadow:inset 0 4px 0 rgba(255,220,150,.12),inset 0 -4px 0 rgba(0,0,0,.35);padding:12px;margin-top:14px;
+clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.panel{display:none}.panel.on{display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stats .stat:first-child{grid-column:1/-1}
+.stat{background:var(--p2);border:3px solid #000;padding:8px 10px}
+.lbl{color:var(--dim);font-size:20px}
+.stat b{display:block;font-size:12px;color:var(--gold);margin-top:8px;line-height:1.4}
+.xp{height:20px;background:#0b0805;border:3px solid #000;margin-top:6px;position:relative}
+.xp i{display:block;height:100%;background:linear-gradient(var(--teal) 50%,#4c9a52 50%);width:0;transition:width .5s steps(10)}
+.xp:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 3px),#0b0805 calc(10% - 3px) 10%)}
+.nav{display:flex;align-items:center;gap:8px}
+.nav h2{flex:1;text-align:center;font-size:11px;margin:0;line-height:1.7}
+button,input{font:inherit;color:inherit}
+.btn{background:var(--violet);border:3px solid #000;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3),3px 3px 0 #000;padding:6px 12px;cursor:pointer;color:#fff3d6}
+.btn:active{transform:translate(3px,3px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+.btn.g{background:var(--p2)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{background:var(--p2);border:3px solid #000;padding:6px 0 8px;text-align:center;cursor:pointer;min-width:0;box-shadow:inset 0 3px 0 rgba(255,220,150,.12)}
+.day.sel{background:#6b4a2a;border-color:var(--gold);transform:translateY(-3px)}
+.day .n{display:block;font-size:11px;margin-top:5px}
+.day.today .n{color:var(--teal)}
+.pips{display:flex;justify-content:center;gap:2px;margin-top:7px;height:8px}
+.pips i{width:6px;height:8px;background:#1b1510}.pips i.on{background:var(--gold)}
+.diff{display:flex;gap:8px;margin-bottom:10px}
+.chip{flex:1;font-size:9px;line-height:1.6;padding:8px 2px;background:var(--p2);border:3px solid #000;cursor:pointer;text-align:center;opacity:.6}
+.chip small{display:block;font-family:'VT323',monospace;font-size:18px;color:var(--dim)}
+.chip.on{opacity:1;box-shadow:inset 0 0 0 3px currentColor}
+.chip[data-x="10"]{color:var(--teal)}.chip[data-x="20"]{color:#e0705f}.chip[data-x="30"]{color:var(--gold)}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:#0b0805;border:3px solid var(--line);padding:8px 10px;font-size:23px}
+ul{list-style:none;margin:14px 0 0;padding:0}
+li{position:relative;display:flex;align-items:center;gap:10px;background:#e8d5a8;color:var(--ink);border:3px solid #000;border-left:10px solid var(--c);padding:9px 8px 9px 10px;margin-bottom:9px;box-shadow:3px 3px 0 #000}
+li.r10{--c:#4c9a52}li.r20{--c:#b8442f}li.r30{--c:#d9a62e}
+li span{flex:1;overflow-wrap:anywhere}
+li em{font-style:normal;font-family:'Press Start 2P',monospace;font-size:9px;color:#6b3a1c}
+li.done{background:#8d7d5c;box-shadow:none}
+li.done span{text-decoration:line-through;color:#4a3d28}
+.chk{width:30px;height:30px;flex:none;background:#f6ecd0;border:3px solid #000;cursor:pointer;padding:0;position:relative}
+li.done .chk{background:var(--c)}
+li.done .chk:after{content:"";position:absolute;left:6px;top:3px;width:8px;height:14px;border:solid #000;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.del{background:none;border:0;color:#9a2f2a;cursor:pointer;font-size:28px;padding:0 4px;line-height:1}
+.empty{display:block;text-align:center;color:var(--dim);border:3px dashed var(--line);background:none;box-shadow:none;padding:18px 8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.hist{display:flex;gap:4px;align-items:flex-end;height:80px;margin-top:10px}
+.hist div{flex:1;background:#0b0805;border:2px solid #000;display:flex;align-items:flex-end;height:100%;cursor:pointer}
+.hist i{display:block;width:100%;background:var(--violet)}
+.hist .full i{background:var(--gold)}
+.hist .sel{outline:3px solid var(--gold)}
+.fx{position:fixed;pointer-events:none;z-index:50;width:8px;height:8px}
+.float{position:fixed;pointer-events:none;z-index:50;font-family:'Press Start 2P',monospace;font-size:12px;color:var(--gold);text-shadow:2px 2px 0 #000;white-space:nowrap}
+.toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:60;background:var(--gold);color:#000;border:4px solid #000;box-shadow:6px 6px 0 #000;padding:16px 20px;font-family:'Press Start 2P',monospace;font-size:14px;text-align:center;line-height:1.7;white-space:pre-line}
+.ward{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.wc{background:#0b0805;border:3px solid #000;padding:5px 8px;color:var(--dim);font-size:19px}.wc.on{background:var(--p2);color:var(--gold);border-color:var(--gold)}
+.wc.tab{cursor:pointer}
+#avstage{position:relative;height:340px;border:4px solid #000;box-shadow:0 0 0 3px var(--gold),0 0 0 7px #000;overflow:hidden;--far:#5a2e5c;--near:#2f2040;--cas:#1e1530;--win:1}
+#avsky{position:absolute;inset:0;background:linear-gradient(#2a1650,#8a3a6a 45%,#f08a4b 80%,#f9c46b)}
+#avsky svg{position:absolute;inset:0;width:100%;height:100%}
+#avsky .far{fill:var(--far)}#avsky .near{fill:var(--near)}#avsky .cas{fill:var(--cas)}#avsky .win{opacity:var(--win)}
+#avsky:before{content:"";position:absolute;right:14%;top:42%;width:46px;height:46px;background:#ffb347;box-shadow:0 0 0 6px rgba(255,179,71,.35),0 0 0 14px rgba(255,179,71,.18)}
+#avsky:after{content:"";position:absolute;inset:0;opacity:.9;background-image:radial-gradient(1.5px 1.5px at 12% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 28%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 22%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 34%,#fff,transparent)}
+#avstage[data-tod=day]{--far:#8fb0d0;--near:#4f7d4a;--cas:#6b6f86;--win:0}
+#avstage[data-tod=day] #avsky{background:linear-gradient(#5db7ff,#bfe6ff 62%,#f6e7c1)}
+#avstage[data-tod=day] #avsky:before{top:14%;background:#fff3a0;box-shadow:0 0 0 6px rgba(255,243,160,.4),0 0 0 14px rgba(255,243,160,.2)}
+#avstage[data-tod=day] #avsky:after{opacity:0}
+#avstage[data-tod=night]{--far:#1c1a40;--near:#10102a;--cas:#0a0a1c}
+#avstage[data-tod=night] #avsky{background:linear-gradient(#050612,#14123a 60%,#2a2350)}
+#avstage[data-tod=night] #avsky:before{top:14%;background:#f6efc9;box-shadow:0 0 0 6px rgba(246,239,201,.2),0 0 0 14px rgba(246,239,201,.1)}
+#avatar-mount{position:absolute;inset:0;background:transparent}
+#avstage.free #avatar-mount canvas{touch-action:none!important}
+.ward .btn.on{background:var(--teal);color:#000}
+.ward .btn{padding:4px 10px;font-size:20px}
+#avatar-mount canvas{display:block;touch-action:pan-y!important}
+body.av #pxalfie,body.av #oldward,body.av .bubble{display:none}
+body.av .title{left:14px}
+.si{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--p2);border:3px solid #000;padding:6px 8px;margin-top:6px}
+.si span{flex:1;min-width:0}.si small{display:block;font-size:17px;color:var(--dim)}
+.si .btn{padding:4px 10px;font-size:19px;white-space:nowrap}.si .btn[disabled]{opacity:.45;cursor:default}.si .btn.on{background:var(--teal);color:#000}
+#sitems{max-height:360px;overflow:auto;padding-right:2px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;background:#0c0906;border-top:4px solid var(--gold);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#tabs button{flex:1;background:var(--p2);border:3px solid #000;color:var(--dim);font-family:'MedievalSharp',serif;font-size:22px;padding:8px 4px;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+#tabs button.on{background:var(--violet);color:#fff3d6;box-shadow:inset 0 0 0 3px var(--gold)}
+@media(max-width:440px){body{font-size:20px}.title h1{font-size:24px}.bubble{max-width:58%;font-size:19px}}
+@media(prefers-reduced-motion:reduce){.tw,.bob{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="scene">
+    <svg id="scene" viewBox="0 0 100 30" preserveAspectRatio="xMinYMax slice" shape-rendering="crispEdges" aria-hidden="true"></svg>
+    <div class="title"><h1>PETRIO QUESTS</h1><small id="sub"></small></div>
+    <div class="bubble" id="say" aria-live="polite"></div>
+  </div>
+
+  <div id="tab-q" class="panel on">
+    <div class="box stats">
+      <div class="stat"><span class="lbl" id="lvl"></span><div class="xp"><i id="xpbar"></i></div><b id="xp"></b></div>
+      <div class="stat"><span class="lbl">Day streak</span><b id="streak"></b></div>
+      <div class="stat"><span class="lbl">Done today</span><b id="today"></b></div>
+      <div class="stat" id="gold2s" hidden><span class="lbl">Gold</span><b id="gold2"></b></div>
+    </div>
+
+    <div class="box">
+      <div class="nav">
+        <button class="btn" id="prev" aria-label="Previous day">&lt;</button>
+        <h2 id="title"></h2>
+        <button class="btn" id="next" aria-label="Next day">&gt;</button>
+      </div>
+      <div class="week" id="week"></div>
+      <div class="row"><button class="btn g" id="goto">Back to today</button><span class="lbl" id="count"></span></div>
+    </div>
+
+    <div class="box">
+      <div class="diff" id="diff">
+        <button class="chip on" data-x="10">SQUIRE<small>+10 XP</small></button>
+        <button class="chip" data-x="20">KNIGHT<small>+20 XP</small></button>
+        <button class="chip" data-x="30">DRAGON<small>+30 XP</small></button>
+      </div>
+      <div class="add">
+        <input id="in" maxlength="120" placeholder="Post a new quest for this day" aria-label="New task">
+        <button class="btn" id="addb">Add</button>
+      </div>
+      <ul id="list"></ul>
+      <button class="btn g" id="carry" hidden></button>
+    </div>
+  </div>
+
+  <div id="tab-h" class="panel">
+    <div class="box" id="avbox">
+      <div id="avstage" data-tod="sunset"><div id="avsky"><svg viewBox="0 0 100 40" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true"><path class="far" d="M0 40V26l8-8 6 5 9-11 10 12 7-6 9 9 8-7 10 10 8-6 9 8 16-9V40z"/><g class="cas"><rect x="60" y="18" width="8" height="18"/><rect x="82" y="21" width="8" height="15"/><rect x="68" y="23" width="14" height="13"/><rect x="60" y="16" width="2" height="2"/><rect x="64" y="16" width="2" height="2"/><rect x="82" y="19" width="2" height="2"/><rect x="86" y="19" width="2" height="2"/><rect x="71" y="21" width="2" height="2"/><rect x="77" y="21" width="2" height="2"/><rect x="63" y="8" width="1" height="6"/></g><path d="M59 18h10l-5-6zM81 21h10l-5-6z" fill="#8c2f2b"/><path d="M64 8h5l-1 1.5 1 1.5h-5z" fill="#e0b341"/><g class="win" fill="#ffd84d"><rect x="63" y="24" width="1.5" height="2.5"/><rect x="85" y="26" width="1.5" height="2.5"/><rect x="74" y="28" width="1.5" height="2.5"/><rect x="70" y="28" width="1.5" height="2.5"/></g><path class="near" d="M0 40V32l10-5 8 4 12-7 10 6 12-4 12 6 14-5 10 4 12-2V40z"/></svg></div><div id="avatar-mount"></div></div>
+      <div class="lbl" style="margin-top:8px">Actions</div>
+      <div class="ward" id="acts"><button class="btn g on" data-a="idle">Idle</button><button class="btn g" data-a="walk">Walk</button><button class="btn g" data-a="run">Run</button><button class="btn g" data-a="attack">Attack</button><button class="btn g" data-a="cheer">Cheer</button><button class="btn g" data-a="fanfare">Fanfare</button><button class="btn g" data-a="focus">Focus</button><button class="btn g" data-a="rest">Rest</button><button class="btn g on" id="autob">Auto: on</button></div>
+      <div class="lbl" style="margin-top:8px">Camera</div>
+      <div class="ward" id="cams"><button class="btn g" id="freecam">Free camera: off</button><button class="btn g" data-c="iso">Angle</button><button class="btn g" data-c="front">Front</button><button class="btn g" data-c="side">Side</button><button class="btn g" data-c="face">Face</button></div>
+      <div class="lbl" style="margin-top:6px">Free camera: drag to orbit, pinch to zoom, two fingers to pan. Turn it off to scroll the page and let him spin. Nights light a campfire and he settles beside it; rain shrinks it to embers. Auto lets him react on his own.</div>
+      <div class="lbl" id="avfail" style="margin-top:6px">Summoning your hero... If this never appears, the 3D library was blocked and the shop is unavailable.</div>
+      <div class="lbl" style="margin-top:6px">Tap the hounds for a greeting. Change the sky and weather in the armoury's Sky tab. Quests you complete make your hero cheer.</div>
+    </div>
+    <div class="box" id="shop" hidden>
+      <div class="row" style="margin:0"><span class="lbl">Royal armoury</span><span id="gold" style="font-family:'Press Start 2P',monospace;font-size:12px;color:var(--gold)"></span></div>
+      <div class="lbl" style="margin-top:6px">Earn 2 gold for every XP from completed quests, plus 50 gold for each level-up.</div>
+      <div class="ward" id="stabs"></div>
+      <div id="sitems"></div>
+    </div>
+    <div class="box">
+      <div id="oldward"><div class="lbl">Alfie’s wardrobe (unlocks as you level up)</div><div class="ward" id="ward"></div></div>
+      <div class="lbl" style="margin-top:10px">Streak bonuses (bonus XP)</div><div class="ward" id="ms"></div>
+    </div>
+  </div>
+
+  <div id="tab-s" class="panel">
+    <div class="box">
+      <div class="lbl">Last 14 days. Gold bars mean every quest was cleared. Tap one to open it.</div>
+      <div class="hist" id="hist"></div>
+    </div>
+    <details class="box">
+      <summary class="lbl" style="cursor:pointer">Test tools</summary>
+      <div class="ward">
+        <button class="btn g" id="t1">+50 XP</button>
+        <button class="btn g" id="t2">Streak to 2 days</button>
+        <button class="btn g" id="t3">Streak to 6 days</button>
+        <button class="btn g" id="t5">+200 Gold</button>
+        <button class="btn g" id="t4">Reset everything</button>
+      </div>
+      <div class="lbl" style="margin-top:8px" id="thelp">After a streak button, complete any quest today to trigger the bonus.</div>
+    </details>
+  </div>
+</div>
+<nav id="tabs"><button class="on" data-t="q">Quests</button><button data-t="h">Hero</button><button data-t="s">Records</button></nav>
+
+<script>
+(function(){
+var KEY='petrio-quests-v1',S={days:{}},sel=key(new Date()),diff=10,$=function(i){return document.getElementById(i)};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.days)S=p;}}catch(e){}
+S.awards=S.awards||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parse(k){var a=k.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function shift(k,n){var d=parse(k);d.setDate(d.getDate()+n);return key(d);}
+function tasks(k){return S.days[k]||[];}
+function stat(k){var t=tasks(k),d=t.filter(function(x){return x.d});return{t:t.length,d:d.length,xp:d.reduce(function(a,x){return a+(x.x||10)},0)};}
+function ev(n,d){try{window.dispatchEvent(new CustomEvent(n,{detail:d}))}catch(e){}}
+function sync(l,x,st){var d={level:l,xp:x%100,streak:st};window.__pq=d;ev('pq-sync',d);}
+function totalXP(){return Object.keys(S.days).reduce(function(a,k){return a+stat(k).xp},0)+S.awards.reduce(function(a,w){return a+w.xp},0);}
+var BONUS={3:30,7:100,30:500},UNL={2:'Teal bandana',3:'Wizard hat',5:'Hero cape'};
+function checkStreak(){var k=key(new Date()),st=0;while(stat(k).d){st++;k=shift(k,-1);}
+  var b=BONUS[st];if(!b)return '';var id=st+'@'+shift(k,1);
+  if(S.awards.some(function(a){return a.id===id}))return '';S.awards.push({id:id,xp:b});return st+' DAY STREAK! +'+b+' XP';}
+function outfit(l,st){$('cape').style.display=l>=5?'':'none';$('band').style.display=l>=2?'':'none';$('hat').style.display=l>=3?'':'none';
+  var h='';[[2,'Bandana'],[3,'Wizard hat'],[5,'Hero cape']].forEach(function(u){h+='<div class="wc'+(l>=u[0]?' on':'')+'">'+(l>=u[0]?'':'Lv '+u[0]+' ')+u[1]+'</div>';});$('ward').innerHTML=h;
+  var m='';[[3,30],[7,100],[30,500]].forEach(function(u){m+='<div class="wc'+(st>=u[0]?' on':'')+'">'+u[0]+' days +'+u[1]+'</div>';});$('ms').innerHTML=m;}
+var DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],RANKS=['Peasant','Squire','Knight','Baron','Lord'];
+
+/* scene: night sky, moon, hills and Alfie */
+var s='<rect width="100" height="30" fill="#1b1226"/><rect y="9" width="100" height="7" fill="#3a2036"/><rect y="15" width="100" height="15" fill="#6b3a3a"/>';
+var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+for(var i=0;i<22;i++){s+='<rect class="'+(i%3?'':'tw')+'" style="animation-delay:'+(i%7)*.3+'s" x="'+Math.floor(rnd()*100)+'" y="'+Math.floor(rnd()*11)+'" width="1" height="1" fill="#fff"/>';}
+s+='<rect x="90" y="3" width="5" height="5" fill="#f6efc9"/><g fill="#241b2a"><rect x="36" y="14" width="56" height="12"/><rect x="33" y="7" width="9" height="19"/><rect x="84" y="9" width="9" height="17"/><rect x="58" y="9" width="10" height="17"/>';
+for(var b=0;b<14;b++)s+='<rect x="'+(36+b*4)+'" y="12" width="2" height="2"/>';
+s+='</g><g fill="#8c2f2b"><path d="M32 7h11l-5.5-7z"/><path d="M83 9h11l-5.5-7z"/><path d="M57 9h12l-6-7z"/></g><g fill="#ffd84d"><rect x="37" y="11" width="1" height="2"/><rect x="88" y="13" width="1" height="2"/><rect x="62" y="12" width="1" height="2"/><rect x="45" y="18" width="1" height="2"/><rect x="75" y="18" width="1" height="2"/></g>';
+s+='<path d="M59 26v-6a3 3 0 0 1 6 0v6z" fill="#0d0a10"/><rect x="56" y="21" width="1" height="4" fill="#6b5236"/><rect x="68" y="21" width="1" height="4" fill="#6b5236"/><rect class="tw" x="55.5" y="19.5" width="2" height="2" fill="#ffb347"/><rect class="tw" x="67.5" y="19.5" width="2" height="2" fill="#ffb347"/>';
+s+='<rect y="26" width="100" height="4" fill="#2c3a22"/><rect y="26" width="100" height="1" fill="#5a7a3a"/>';
+for(var g=3;g<100;g+=7)s+='<rect x="'+g+'" y="25" width="1" height="1" fill="#5a7a3a"/>';
+s+='<g id="pxalfie" transform="translate(5,5) scale(.42)"><g class="bob"><g id="cape"><path d="M16 22L8 28L3 40L2 49L10 46L14 49L22 44L24 30Z" fill="#8a6bff"/><path d="M8 28L3 40L2 49L6 47L8 36Z" fill="#5a44b8"/></g><image href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACYAAAAyCAYAAAAweqkjAAAR40lEQVR4nHWZe3xV1ZXHv2vvfc69SQjyTEIARQTkEVAeggo+QMQHPqrjW5BB22pba1+2nakzOq0zrVP7mVbt2NraWuvYj8xQHR8VpiparcpLAXkJiAJCQkgIQkhy7z1n7zV/nBseYk8++SQ559xz1l7rt3+/31qRTw7sAqC1qYV+A2o5+gjln4bmXY3UDqw/4rwCFgEEYcZZM3XfnhYIUNGjgrdXLpXUpID5jGcaNARmTj5Hi50FEg2oQiqBNRvWipcU1/1iEeHY4/BDRSJAAF8+Y7FqGT70JK3OVZKmgeFDh4AKxUKRmWeeqy+/tUTSo+LS7JNqOPfs6Vrbry+lkidRBWMI6jm14RRdvW61GBBEBJUsEOXYBwmCimLElhdhMMDo4SN11EknM/iE4zlp6AkIStOOHRS6OnBiOH38FHUIogZBMICoY8ywsVqdq8I5R9vu3bQ1NqJ4NCh1/WqYeMokdaWix0iJoFDsKoAoAhgFj6IColnRujo7EcnOGS9UxxVYPMErRhzqAz2cY9QJxxNFhlXvb2ZSwyRNkhRVJYoirDFU5iKKXUUa9+7jjNHDMSIs3biRLiJ69++LU8HFOYMhAg6Qz+cJkuFKQ8hWiCBGaD/QQVVVxaESq4IVQ11tLXv37sNZywfr1zF9wkRWrl/PyFHDqRlQB4WU4MH7lNde/TNqUoIGrp59FQdDQhDFoRzfvz+bd++luXkPqnoYRMZkwJTyt0Ex3alDCOIJKAFPqikQKIXAu+++xydt+9m4fgMXTj6DPEoJWLFtJ/tTC9ZgSIlsYPasc1Ef6Owq8NsFT5AovLF6HcvWb6K6T19AWbXhPXn3/TViAFQCRg165AYwAgKiikiAkF1TFVCP15QVa1dK8ErqAxdNnkylCcTOEogwLo/aGAlFpo4czKUTT+SSySO56fKL2dvczJdvvY0KZ7jlmplMmzyClRs2snLTBklJCSQ4UFTL21gF5MhtFEAy2BoRUEVVsy2hAY9g4ggE2gsdHExT1mzdjq+ooqLHcRxsa+SmmZPIuZRIPBo8MyaM5tb5NzNjxnnsEE9VFOhZmcMDpaQTnEFVcN14CSGABI4+TDlLQFA0KEhAymvAKivWrZIzJkzW93buIs5VEA2oR1OPlIpcec5Y0ITHn/krNspR06eKC6eNZ/ywE9BCB716V/ObP/4FT4wxDi/dL4PDdGGETzOZiCBkJQ3iUUKWLVO+JpZUEt5c/Zbsbe+irb2dNIBag2oXIRh+9+yrdNpq/mfRy7QVA/k4InQeoLVxJxKUxEa8uWYdqRiMmqxKoZwS0SNZ69PRQVDFe4+GgKBH3JmVNnjFooiCYpCSp66mllffepfZ503FJ11ceP75SFCMCCcO6kd9r0qSQolTR43ijPHjMp5zcbbjRXGigAj4gJWMYFWPCDEoVgSjgkg3gVDObvabyXgaAqQdBzlt7FAmnVSDTQfR2tbKtFEDcM5y2pjhVNCFGMOmHY10mErEWI4bNJARNTWMG92gq99bLWoDsmXLWiQoqgElU4CsTIKqHipvSFIol9wiGdFq+R4RZp13sTqECQ3DOXvUQHqaAiJKCAEb5YiMIaQdeJfnlXc/okMrOOghdRH5XEwu59AEPt7+MQufeUpc/5o+IIbWpmb6D6j5VBkVUQGU5l17qBtYV0aZcCSzSFlrVYRAwGmCSMCoYq0ieLwGuoqBFWu3UpI8QT2xET7a/jHGWvrX9MMXlcZdTVxYXuQhoB9zqJTRpGDLeqrd2AoZp9EtYYZgLB827qVz3FB6uQLOQCE1PP36GiryFVTHQtHkCMDggQMYNHgwHa/8laY9+9i2+SMsgYtnTOHNpauO8SSfhX0ALAZR0x1md4FRDeWFKf3qBhBszJN/ep2t25r5uHEPW3bs4YPGfazYtIudHYHawYNpGDmMfD6HGmXmuWfSMPx4qmKYdeY4qqSI9wmGsiJmdGE+MyoRmxG/CKgh8xYGg82uqcdIhCYlpp0+mZNGNtCF0OUFm7dcNn0yBM+GzY08t+h1ho0cxYiTh9C7ytGzKkfznj2kSQkJnrfeWcsby98WJ0em5ZhSHs5MN/GJSEayKIqCakYhpsRls6cz//O3EOUsH2/ZyvLX/o/V76yE4gFmTp3AzuZWPm45yA9+9DCaFgiJx/iAF4cRy6LXVvKNf/gWtjLGHYXiY5gsgGQuVUMgaEBEy3jMdq73AeOz3ZkkJTAQfKBuyBDOv+p69heEtr2tvLLkNaaMHUfbvgMU2kt85arrqK/qyebVqygUCwxvGMdP//jfzLv5JvESMGgADZncaNnmHPGlmklRCIfvy2BlEBWsiThlzKlqNMdTC19g5vlXsGjxEjCGfM9qLr/hGj53w7Xce98P2drcSGVVxLQpY/nVHx6nT49KZs+YyYl9amioG0ivNFDY1473iny0bT0alFIpIY4jxB7GmZZFm6CkxRLiLMYJRgSHQ42Ql4hZE6dpko/ROCLYiB498jz3/B9RPPlcno3r1tDW3ILD8Z1/vItCoYDDMdLlueerX8f5gE9T7nzopzz66p8kzVlc77IP2rN7N/369cOjnwm5pqYmBtTWgglQlp5IDVNHjNUbGxpYvG49jcREPRw+wGWXXcmixc+DEUaPPYW2vo189MEH/OKXD6IYnBHuufVrqBPSUon9nR3gHDV1tSROMN2dkJZ9/6eD6kadKIjRQ5k0qTJhzCStjmNqFK4bfTIVHftxxmCtxbk4+7B6vCrHDahl4llTSUgJoUCSFLj7gR9zx09+xLPLlnL/gid4ec07ktiymnxyYBcqsHd3G/1q+x0L/vLR0txKbd0AgiZYFaaPnaiFEBMI1CUJ1wwfwcu7trOqs8Arf3mVXHUO5wSMZNIlARHBGUtXRweEwMY1axDr+OZt3+ClV5dI3L/6UCIOuQsNn+ktum9BxGJEsOIYW3+y3j5tJpWlIsUALXFEBwmzTx7BgNQz+4ILUFXStOzzCIc2U0DIVVWydu1a+tX0JzIxIYqo6NcHsEe+1XQj/W8GZcoFNqo4dfTC06vUgaQp1f1riHvX8vRH24hRbj/tFPoWClxw3sXMOHdWeVFlPcWABkIITJoyhQGDTiANKXQWmDjqFO2GUSZx6kH/ljJlq1UVgqYkChMHD9P7rruGSvUEVYJ6vFFK/et5ZOU6DpY8N4wbR+X+DnIpBM2kTMSCyTjQiUFROju7uOeOO7l09GjiNMny052SjMmPxtOnD1WwQcgbR2QNFWlKPgn4bouEwWMpDBrML9dtAG+4eeQwpriIK0+dwqZlK5AkAR9j1OFMxIo3lnPlmdMZXz+Aujg65F6l3Ge4IwMQLXv5Y8rpKaQlQgg4l6NLLUka8ElCJIaSeIxCooauyh78fuNa5o1u4KwTB3Jh5VBaFzzF566dQxMWSgniDDkRvnfZRXR2FHl86TJKJiJkYw1UNQvsSMfabfyyQA+7CYswtmG89uxfx/cXLWZ+w1iqQkpLawtV/WqAgMcT9ezJwSTPQ2tW01sCFw87kb4tlruvupK0s5NQKqAKuZylZAKPrFhKe76qbIb1qHSU3ageVczs72wc0J3FJBUSA5/EeSINzJ9yBrlSgqo/ZH8AgjH8/tkFzL5lLs9+9DGPbdrKi+s3kaYJ+a4ClUkXpljkZy+9xj/8/EHUGqw5Gucmy5YpZ00OBXUkwEQsZ089V3v16QUoITIsbd5DD1V6JAnOK1ruBYwx2Njx4IMPcfk11/DMyjdYtPZd3u44yL1vruStna2USpam/V2YvjXkqnKkIZA9wdE92MnAz2Gz92knq4CViFyuCoxBDOR7Hsc7ba20lgpcPepk2ndsR1QxZcttTczazR+w8InfYEOgoEUeX7gAL2CMpWAifvPeev714Z8S5x2qytJVy0VNmsVxqJRld2VUshhFMzckASuWM6ZM1f71gxCTdeQiQpezFMSRQ7CS2UYx5TGDV0ywNG79EAkJRoRCqRPjU4YNqsPhKdo8qQjfuP3bBMCLP8p1maxLFJyNGX3SKB07fIwaNagGLBENIxq0ItcTMeZQ9yTGUFlTy5MbN7I9GCriPDkpgoDVrAIBhRB46ZmF7Ni0kaYd29nvFR9SPIFgDcViQiw5nJRl64gqGYMQYbj6767S9Rs2EEUxopIljmySGDRkwn1EcKUQSGtreG7rJoqR58bpE6gInah6QFACFXkHIbBv7yd88/ZvMbSyEhcCn7gcgmHfnt10HdxP5Fy5fIe7VbNn1x4+d8nl+tqSJaQ2YK1hX+s+Dra1M2zYGO1bV0foJlLTvZ5AmiZ4AiUX4cUQSQlDgmAIZcM5cEAtdfX9sOqJ8Vw9bjROlUffeJ2CSXlj8YsMGVALqhz85ADNu5vZ3djE7sYm3IyzZ+iLi16gZAJxlEPUkI9ynH7mOTqgbiCIKbvYIr/42f0UOw+COObdejv5XA+sMTgcUQhcctoY/vevmym5PLEpUl/bm/b2dr5797/Ql0p6iUBk6Iojbpl7NT1NJ9V0srWpld79+nCcCEqGNeNcRGV1FUjg1SUvIXhylXmsgFhHKFOHV8cXv3on9ccPYfDQ43nl5RcodR0oN7me1DnyaZExtXnqcu187eoZ+DTh/nsfYrjkuXHkKA50dXH/shXc/9ivGH/OJGyUUNO3Gp90kfgkm8Nq1uQYgG1bt7J3TwtjRzcQi6MiX4k1EcZaupsVRQnBcMU18zBxjiiX42tf/xIu5wi5Kh544s9MPHc6407oySXjhwAJF8y5jZG96pl54jBCWuK3a96no0cv6ocPYfgpU7j01m/jagejJhuFHUnSxooQRRFReWd4Zxk1fFS3VT3UaYqAsRbnInJxjtg5nDVIUCClKHl6nzyOy2//FnVjxjBrzlcoiGNVWwsLtn3Io5s+YPGW9yAXUVlRQbCGDhNzyY3zKXoOdV7dwRmDYeeH29jy/iauv3YOfWvrsuEKada2adYhec1auEmjTiQXx9goYuL4CVTmDXOvvYxcztDWXuS4E4Yz/YYvQ48+bNu+gzSyXP/lz9MZWcRFWGtZsWw5xggminA9qkkVpIxlKU803aota2X8yHHap3dvWprbCNqCM5aQevbuaaF3374ZGMtzCvWKFZvRsoLFgy9hjWdf8268jMlGoCi5KCYlYDUQWYjycSZ3vjxj04wiKnMVWVDmsOoYH1ICQmvrPowokSmrlQaMZNqHgPqE4D33P/wQKYHOgwdY8IcnufaKS8nnHLfcdB13f+/7oBYRIQRl8NAhBIUUi9qsD/Uh4H2gWChk5kCEYJQoGwdnc17ABO9ZteYd8XissYi4bA6GYNLA/j3N+M52fnjvXSx7ewkaUlYtW8mjjzzGzqa92FiIneCcIFGET7oBKURxDGp58g9PkXcRp45uYOHChXz3O9+jZXdLNq4Xy9PPLeS08ZNVcNmQS8EhkJrA4iWL5dKZs9Uag/dZ75hqilW4+667OOes0ymVOnnqyaf4wb33YcWQJp6J48YQ54QQIC2lZI1RRFrWvmASvnTHncTWoL7I7AsvIjIx+VwFsY3xQF19DX16H0dkI0peUU2QffubAKWlaTd5E7Fr50713jN3zs2HgPjj++5h6vRpeA8mdliJ8UmRfBTz4YcfMn/uzaBZqRIJvPXOW3gJ2RjeW2649jrmXncVvlTk3n/7CSrwzPNP01HoYMSYUQTv6dh3kFnnX8Tbq5YLJuAET1ADYulV15+du3dBUB7/r18T2Zg5c+bzT//8febNuZbq6p706NWby666kmcWPsvll1/Bj+77DxIPjzzyIM5FfOHzXyL4FAyseXcl40+bwgMPPciFM2ZhjfDv9/2QisocN914E7945D9J2wu8+KfnmD7jfELQsgWzyL79O0Ese5ua6d/9/8oylzixrFixTCtsJfPnzsXYGMSSJiXS1OODBxF+99ivQRKMcdx26x38/OEHqK+vY/nyZZx/8cVsXLuFefP+nsd/+yhQyphdLF/8wldBFA0e9YEnFixgzPgx4sWXO3GE1sZyYHJ4DqZBM8srsHndB6oKGjw+TQBPECGoR4InTTxgMMYw5/p5RM5hnJCUPGkIvPDC89LUtEOtkPk6Y6kZWC+JT1R9oOtAF2NPHy8aFI/n/wGJE6BGpRpMzwAAAABJRU5ErkJggg==" width="38" height="50" preserveAspectRatio="none" style="image-rendering:pixelated"/><g id="band" fill="#3ddc97"><rect x="19" y="23" width="13" height="2"/><rect x="21" y="25" width="9" height="2"/><rect x="23" y="27" width="5" height="2"/><rect x="24" y="29" width="3" height="2"/><rect x="19" y="23" width="13" height="1" fill="#25a874"/></g><g id="hat"><rect x="26" y="-8" width="2" height="2" fill="#ffd84d"/><rect x="25" y="-6" width="4" height="2" fill="#8a6bff"/><rect x="24" y="-4" width="6" height="2" fill="#8a6bff"/><rect x="23" y="-2" width="8" height="2" fill="#8a6bff"/><rect x="22" y="0" width="10" height="2" fill="#8a6bff"/><rect x="20" y="2" width="14" height="2" fill="#5a44b8"/><rect x="26" y="-3" width="2" height="2" fill="#ffd84d"/></g></g></g>';
+$('scene').innerHTML=s;
+
+function render(){
+  var tk=key(new Date()),xp=totalXP(),lvl=Math.floor(xp/100)+1;
+  $('lvl').textContent='Level '+lvl+' '+RANKS[Math.min(lvl-1,4)];
+  $('xp').textContent=xp+' XP';$('xpbar').style.width=(xp%100)+'%';
+  var st=0,k=tk;if(!stat(k).d)k=shift(k,-1);while(stat(k).d){st++;k=shift(k,-1);}
+  $('streak').textContent=st+(st===1?' day':' days');outfit(lvl,st);sync(lvl,xp,st);
+  var ts=stat(tk);$('today').textContent=ts.d+'/'+ts.t;
+  var d=parse(sel);
+  $('title').textContent=DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  $('sub').textContent=sel===tk?'Today\u2019s quest log':'Quest log';
+  $('goto').style.visibility=sel===tk?'hidden':'visible';
+  var mon=shift(sel,-((d.getDay()+6)%7)),w='';
+  for(var i=0;i<7;i++){var wk=shift(mon,i),q=stat(wk),pips='';
+    for(var j=0;j<Math.min(q.t,5);j++)pips+='<i class="'+(j<q.d?'on':'')+'"></i>';
+    w+='<div class="day'+(wk===sel?' sel':'')+(wk===tk?' today':'')+'" tabindex="0" role="button" data-k="'+wk+'"><span class="lbl">'+DAYS[parse(wk).getDay()]+'</span><span class="n">'+parse(wk).getDate()+'</span><div class="pips">'+pips+'</div></div>';}
+  $('week').innerHTML=w;
+  var t=tasks(sel),h='';
+  t.forEach(function(x){h+='<li class="r'+(x.x||10)+(x.d?' done':'')+'"><button class="chk" data-id="'+x.id+'" aria-label="Toggle done"></button><span></span><em>+'+(x.x||10)+'</em><button class="del" data-del="'+x.id+'" aria-label="Delete task">&times;</button></li>';});
+  $('list').innerHTML=h||'<li class="empty">No quests on this day. Pick a difficulty and add one.</li>';
+  var sp=$('list').querySelectorAll('li span');t.forEach(function(x,i){sp[i].textContent=x.t;});
+  var c=stat(sel);$('count').textContent=c.t?c.d+' of '+c.t+' cleared':'';
+  var pv=tasks(shift(sel,-1)).filter(function(x){return !x.d}),cb=$('carry');
+  cb.hidden=!pv.length;cb.textContent='Bring over '+pv.length+' unfinished from yesterday';
+  var hh='';
+  for(var n=13;n>=0;n--){var hk=shift(tk,-n),q2=stat(hk);
+    hh+='<div class="'+(q2.t&&q2.d===q2.t?'full ':'')+(hk===sel?'sel':'')+'" data-k="'+hk+'" title="'+hk+': '+q2.d+'/'+q2.t+'"><i style="height:'+(q2.t?q2.d/q2.t*100:0)+'%"></i></div>';}
+  $('hist').innerHTML=hh;
+  var m;
+  if(!c.t)m=sel===tk?'Ready for adventure? Add your first quest.':'Nothing planned here yet.';
+  else if(c.d===c.t)m='Quest log cleared! +'+c.xp+' XP. Huzzah!';
+  else if(!c.d)m=c.t+' quest'+(c.t>1?'s':'')+' await. Pick one and go.';
+  else m=c.d+' down, '+(c.t-c.d)+' to go. Keep going.';
+  $('say').textContent=m;
+}
+function burst(el,text){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cs=['#ffd84d','#3ddc97','#ff6b9d','#8a6bff','#fff'];
+  for(var i=0;i<14;i++){var f=document.createElement('div');f.className='fx';f.style.left=cx+'px';f.style.top=cy+'px';f.style.background=cs[i%5];document.body.appendChild(f);
+    var a=Math.PI*2*i/14,dist=40+Math.random()*50;
+    f.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+Math.cos(a)*dist+'px,'+(Math.sin(a)*dist+20)+'px)',opacity:0}],{duration:650,easing:'steps(6)'}).onfinish=(function(n){return function(){n.remove()}})(f);}
+  var t=document.createElement('div');t.className='float';t.textContent=text;t.style.left=(cx+14)+'px';t.style.top=cy+'px';document.body.appendChild(t);
+  t.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-40px)',opacity:0}],{duration:900,easing:'steps(8)'}).onfinish=function(){t.remove()};
+}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200);}
+function add(){var v=$('in').value.trim();if(!v)return;
+  (S.days[sel]=S.days[sel]||[]).push({id:Date.now()+Math.random().toString(36).slice(2,6),t:v,x:diff,d:false});
+  $('in').value='';save();render();$('in').focus();}
+function go(k){sel=k;render();}
+$('addb').onclick=add;
+$('in').onkeydown=function(e){if(e.key==='Enter')add();};
+$('diff').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;diff=+c.getAttribute('data-x');
+  [].forEach.call($('diff').children,function(n){n.classList.toggle('on',n===c)});};
+$('prev').onclick=function(){go(shift(sel,-1))};
+$('next').onclick=function(){go(shift(sel,1))};
+$('goto').onclick=function(){go(key(new Date()))};
+$('carry').onclick=function(){var y=shift(sel,-1),mv=tasks(y).filter(function(x){return !x.d});
+  S.days[y]=tasks(y).filter(function(x){return x.d});S.days[sel]=tasks(sel).concat(mv);save();render();};
+$('list').onclick=function(e){var c=e.target.getAttribute('data-id'),dl=e.target.getAttribute('data-del');
+  if(c){var before=Math.floor(totalXP()/100),hit=null,msg='';
+    tasks(sel).forEach(function(x){if(x.id===c){x.d=!x.d;hit=x;}});
+    if(hit&&hit.d)msg=checkStreak();
+    save();var btn=e.target;render();
+    if(hit&&hit.d){var nb=$('list').querySelector('[data-id="'+c+'"]');burst(nb||btn,'+'+(hit.x||10)+' XP'+(document.body.classList.contains('av')?'  +'+(hit.x||10)*2+' G':''));ev('pq-task',{xp:hit.x||10});
+      var nl=Math.floor(totalXP()/100)+1;
+      if(nl>before+1)toast('LEVEL UP! Level '+nl+(UNL[nl]?'\nNew outfit: '+UNL[nl]:'')+(msg?'\n'+msg:''));
+      else if(msg)toast(msg);}}
+  else if(dl){S.days[sel]=tasks(sel).filter(function(x){return x.id!==dl});save();render();}};
+function pick(e){var el=e.target.closest('[data-k]');if(el)go(el.getAttribute('data-k'));}
+$('week').onclick=pick;$('hist').onclick=pick;
+$('week').onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e);}};
+function testXP(n){var b=Math.floor(totalXP()/100);S.awards.push({id:'test'+Date.now(),xp:n});save();render();
+  var nl=Math.floor(totalXP()/100)+1;if(nl>b+1)toast('LEVEL UP! Level '+nl+(UNL[nl]?'\nNew outfit: '+UNL[nl]:''));}
+function fakeStreak(n){var tk=key(new Date());for(var i=1;i<=n;i++){var k=shift(tk,-i);if(!stat(k).d){(S.days[k]=S.days[k]||[]).push({id:'t'+i+Date.now(),t:'Test quest',x:10,d:true});}}save();render();}
+$('t1').onclick=function(){testXP(50)};
+$('t2').onclick=function(){fakeStreak(2)};
+$('t3').onclick=function(){fakeStreak(6)};
+var armed=false;$('t4').onclick=function(){if(!armed){armed=true;$('t4').textContent='Tap again to confirm';setTimeout(function(){armed=false;$('t4').textContent='Reset everything'},3000);return;}
+  S={days:{},awards:[]};save();armed=false;$('t4').textContent='Reset everything';sel=key(new Date());render();};
+function setTab(tb){[].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id==='tab-'+tb)});
+  [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===tb)});
+  ev('pq-tab',{tab:tb==='h'?'hero':tb});window.scrollTo(0,0);}
+$('tabs').onclick=function(e){var tb=e.target.getAttribute('data-t');if(tb)setTab(tb);};
+render();
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+/**
+ * ============================================================================
+ * VOXEL AVATAR CORE v4.1 — Standalone 3D Cube World Avatar & Shop Package
+ * ============================================================================
+ * Dependencies:
+ *   - three (^0.160.0)
+ *   - three/addons/controls/OrbitControls.js
+ *
+ * Quick AI / Dashboard Integration Guide:
+ * ----------------------------------------------------------------------------
+ * import { VoxelAvatarCore, AVATAR_CATALOG } from './voxel-avatar-core.js';
+ *
+ * const avatar = new VoxelAvatarCore(document.getElementById('avatar-mount'), {
+ *   mode: 'widget',       // 'widget' (~26fps, auto-pause on tab hide) or 'full'
+ *   devUnlockAll: false,  // false = enforce real Level & Gold shop gating
+ *   initialState: savedStateFromBackend,
+ *   syncBridge: {
+ *     async onBuyItem({ category, itemId, tier, item }) {
+ *       const res = await fetch('/api/shop/buy', {
+ *         method: 'POST',
+ *         headers: { 'Content-Type': 'application/json' },
+ *         body: JSON.stringify({ category, itemId, tier, cost: item.cost })
+ *       });
+ *       return res.json(); // { ok: true, gold } or { ok: false, reason }
+ *     },
+ *     async onAddXP({ amount }) {
+ *       const res = await fetch('/api/player/xp', {
+ *         method: 'POST',
+ *         headers: { 'Content-Type': 'application/json' },
+ *         body: JSON.stringify({ amount })
+ *       });
+ *       return res.json(); // { ok: true, xp, level, leveledUp }
+ *     },
+ *     async onAddGold({ amount }) {
+ *       const res = await fetch('/api/player/gold', {
+ *         method: 'POST',
+ *         headers: { 'Content-Type': 'application/json' },
+ *         body: JSON.stringify({ amount })
+ *       });
+ *       return res.json(); // { ok: true, gold }
+ *     },
+ *     async onSaveState(state, action) {
+ *       await fetch('/api/avatar/state', {
+ *         method: 'PUT',
+ *         headers: { 'Content-Type': 'application/json' },
+ *         body: JSON.stringify({ action, state })
+ *       });
+ *     }
+ *   }
+ * });
+ *
+ * // Hover-to-Preview (non-destructive, never mutates saved state):
+ * // avatar.previewItem('outfit', 'god', 1, 'Celestial God');
+ * // avatar.clearPreview();
+ *
+ * // Dashboard-Reactive Events & Speech:
+ * // avatar.triggerEvent('taskComplete');
+ * // avatar.triggerEvent('levelUp');
+ * // avatar.triggerEvent('focus');
+ * // avatar.triggerEvent('rest');
+ * // avatar.say('25m Deep Work!');
+ *
+ * // Navbar Transparent PNG Headshot Sync:
+ * // avatar.on('stateChange', () => {
+ * //   navbarImg.src = avatar.exportAvatarPNG({ size: 256, pose: 'headshot' });
+ * // });
+ * ============================================================================
+ */
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const AVATAR_CATALOG = {
+    outfits: [
+        { id: 'normal',  name: 'Commoner Tunic',  cost: 0,    reqLevel: 1,  rarity: 'Common',    desc: 'Crimson tunic, leather belt and sturdy boots.' },
+        { id: 'peasant', name: 'Peasant',         cost: 100,  reqLevel: 1,  rarity: 'Common',    desc: 'Patched linen tunic, rope belt & woven straw hat.' },
+        { id: 'wizard',  name: 'Arcane Wizard',   cost: 350,  reqLevel: 3,  rarity: 'Rare',      desc: 'Pointed wizard hat & starry gold-trimmed indigo robes.' },
+        { id: 'knight',  name: 'Royal Knight',    cost: 700,  reqLevel: 5,  rarity: 'Epic',      desc: 'Forged steel plate armor, pauldrons & plumed visored helm.' },
+        { id: 'king',    name: 'Sovereign King',  cost: 1500, reqLevel: 8,  rarity: 'Epic',      desc: 'Jeweled golden crown, royal crimson tunic & ermine cape.' },
+        { id: 'god',     name: 'Celestial God',   cost: 3000, reqLevel: 12, rarity: 'Legendary', desc: 'White-gold robes, floating halo, flapping angel wings & aura.' }
+    ],
+    weapons: {
+        sword: {
+            label: 'Sword',
+            tiers: [
+                { tier: 1, name: 'Wooden Training Sword',     cost: 0,    reqLevel: 1,  rarity: 'Common' },
+                { tier: 2, name: 'Iron Broadsword',           cost: 150,  reqLevel: 2,  rarity: 'Common' },
+                { tier: 3, name: "Knight's Steel Longsword",  cost: 400,  reqLevel: 4,  rarity: 'Rare' },
+                { tier: 4, name: 'Runic Obsidian Greatsword', cost: 900,  reqLevel: 7,  rarity: 'Epic' },
+                { tier: 5, name: 'Master Sword (OoT)',        cost: 2200, reqLevel: 10, rarity: 'Legendary' }
+            ]
+        },
+        bow: {
+            label: 'Bow',
+            tiers: [
+                { tier: 1, name: 'Oak Shortbow',       cost: 0,    reqLevel: 1,  rarity: 'Common' },
+                { tier: 2, name: 'Hunter Recurve Bow', cost: 150,  reqLevel: 2,  rarity: 'Common' },
+                { tier: 3, name: 'Elven Ash Longbow',  cost: 400,  reqLevel: 4,  rarity: 'Rare' },
+                { tier: 4, name: 'Voidstring Warbow',  cost: 900,  reqLevel: 7,  rarity: 'Epic' },
+                { tier: 5, name: 'Celestial Starbow',  cost: 2200, reqLevel: 10, rarity: 'Legendary' }
+            ]
+        },
+        staff: {
+            label: 'Staff',
+            tiers: [
+                { tier: 1, name: 'Apprentice Rod',       cost: 0,    reqLevel: 1,  rarity: 'Common' },
+                { tier: 2, name: 'Runed Channeler',      cost: 150,  reqLevel: 2,  rarity: 'Common' },
+                { tier: 3, name: 'Archmage Conduit',     cost: 400,  reqLevel: 4,  rarity: 'Rare' },
+                { tier: 4, name: 'Astral Spire Staff',   cost: 900,  reqLevel: 7,  rarity: 'Epic' },
+                { tier: 5, name: 'Celestial Halo Staff', cost: 2200, reqLevel: 10, rarity: 'Legendary' }
+            ]
+        },
+        axe: {
+            label: 'Axe',
+            tiers: [
+                { tier: 1, name: 'Woodsman Hatchet',     cost: 0,    reqLevel: 1,  rarity: 'Common' },
+                { tier: 2, name: 'Iron Battle Axe',      cost: 150,  reqLevel: 2,  rarity: 'Common' },
+                { tier: 3, name: 'Viking Bearded Axe',   cost: 400,  reqLevel: 4,  rarity: 'Rare' },
+                { tier: 4, name: 'Runic Cleaver',        cost: 900,  reqLevel: 7,  rarity: 'Epic' },
+                { tier: 5, name: 'Thunderlord Greataxe', cost: 2200, reqLevel: 10, rarity: 'Legendary' }
+            ]
+        },
+        unarmed: {
+            label: 'Fists',
+            tiers: [
+                { tier: 1, name: 'Unarmed (1-2 Combo)', cost: 0, reqLevel: 1, rarity: 'Common' }
+            ]
+        }
+    },
+    staffBodies: [
+        { id: 'oak',      name: 'Gnarled Oak',    color: 0x7c4a26, accent: 0x451a03 },
+        { id: 'ivory',    name: 'Arcane Ivory',   color: 0xf1f5f9, accent: 0xcbd5e1 },
+        { id: 'obsidian', name: 'Obsidian Spire', color: 0x1e1b2e, accent: 0x4c1d95 },
+        { id: 'gold',     name: 'Astral Gold',    color: 0xfacc15, accent: 0xb45309 },
+        { id: 'crystal',  name: 'Crystal Vine',   color: 0x38bdf8, accent: 0x0284c7 }
+    ],
+    staffStones: [
+        { id: 'sapphire', name: 'Sapphire',      color: 0x38bdf8 },
+        { id: 'ruby',     name: 'Ruby',          color: 0xf43f5e },
+        { id: 'emerald',  name: 'Emerald',       color: 0x34d399 },
+        { id: 'amethyst', name: 'Amethyst',      color: 0xc084fc },
+        { id: 'diamond',  name: 'Solar Diamond', color: 0xfef08a }
+    ],
+    pets: [
+        { id: 'jack_russell', name: 'Alfie (Jack Russell)',      cost: 200, reqLevel: 1, rarity: 'Rare', desc: 'Black-backed tricolor terrier with tan face, white blaze, white chest & curled white tail.' },
+        { id: 'springer',     name: 'Millie (Springer Spaniel)', cost: 250, reqLevel: 2, rarity: 'Rare', desc: 'Black-and-white spaniel with long black floppy ears, speckled muzzle & spotted legs.' },
+        { id: 'wisp',         name: 'Arcane Wisp',               cost: 500, reqLevel: 5, rarity: 'Epic', desc: 'Glowing purple-cyan crystal spirit with orbiting sparks.' }
+    ],
+    biomes: [
+        { id: 'grass',     name: 'Classic Grass Island',   cost: 0,    reqLevel: 1,  rarity: 'Common',    desc: 'Chunky Cube World grass turf, dirt underside & tiny wildflowers.' },
+        { id: 'bonsai',    name: 'Zen Bonsai Garden',      cost: 300,  reqLevel: 2,  rarity: 'Rare',      desc: 'Raked pale sand, stepping stones, voxel bonsai tree & stone lantern.' },
+        { id: 'neon',      name: 'Neon Tech Rooftop',      cost: 600,  reqLevel: 4,  rarity: 'Epic',      desc: 'Dark cyber rooftop, purple-blue neon edge strips & blinking server rack.' },
+        { id: 'keep',      name: 'Medieval Cobble Keep',   cost: 900,  reqLevel: 6,  rarity: 'Epic',      desc: 'Weathered stone bricks, corner battlements & flickering wall torch.' },
+        { id: 'celestial', name: 'Celestial Cloud Shrine', cost: 1800, reqLevel: 10, rarity: 'Legendary', desc: 'White marble & gold inlays, fluffy clouds & floating shrine pillars.' }
+    ],
+    backSlots: [
+        { id: 'none',     name: 'None',              cost: 0,   reqLevel: 1, rarity: 'Common', desc: 'Clean back profile.' },
+        { id: 'quiver',   name: "Hunter's Quiver",   cost: 150, reqLevel: 1, rarity: 'Common', desc: 'Leather voxel quiver packed with feathered arrows.' },
+        { id: 'grimoire', name: 'Floating Grimoire', cost: 450, reqLevel: 4, rarity: 'Rare',   desc: 'Hovering open spellbook trailing glowing arcane motes.' },
+        { id: 'cape',     name: 'Arcane Glow Cape',  cost: 800, reqLevel: 6, rarity: 'Epic',   desc: 'Flowing purple-blue energy-trimmed cape that sways in motion.' }
+    ]
+};
+
+// Zero-dependency 8-Bit Web Audio Chiptune Synthesizer (muted by default)
+class RetroSFX {
+    constructor() {
+        this.enabled = false;
+        this.ctx = null;
+    }
+    _ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+    }
+    _tone(freq, dur, type = 'square', gainVal = 0.06, delay = 0, slideTo = null) {
+        const ctx = this._ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+    }
+    play(kind) {
+        if (!this.enabled) return;
+        if (kind === 'bow') {
+            this._tone(420, 0.14, 'triangle', 0.08, 0, 150);
+        } else if (kind === 'sword') {
+            this._tone(680, 0.12, 'sawtooth', 0.05, 0, 180);
+        } else if (kind === 'masterSword') {
+            this._tone(880, 0.18, 'square', 0.05, 0, 1320);
+            this._tone(1320, 0.22, 'triangle', 0.06, 0.06, 520);
+        } else if (kind === 'staff') {
+            this._tone(520, 0.18, 'sine', 0.07, 0, 1040);
+            this._tone(780, 0.15, 'triangle', 0.05, 0.05, 1400);
+        } else if (kind === 'axe') {
+            this._tone(190, 0.18, 'sawtooth', 0.08, 0, 55);
+        } else if (kind === 'punch') {
+            this._tone(240, 0.09, 'square', 0.06, 0, 80);
+        } else if (kind === 'coin') {
+            this._tone(988, 0.08, 'square', 0.05, 0);
+            this._tone(1319, 0.22, 'square', 0.05, 0.07);
+        } else if (kind === 'pet') {
+            this._tone(587, 0.08, 'triangle', 0.07, 0);
+            this._tone(880, 0.12, 'triangle', 0.07, 0.07);
+        } else if (kind === 'task') {
+            [523, 659, 784].forEach((f, i) => this._tone(f, 0.12, 'square', 0.05, i * 0.07));
+        } else if (kind === 'levelUp') {
+            [523, 659, 784, 1046].forEach((f, i) => this._tone(f, i === 3 ? 0.32 : 0.11, 'square', 0.05, i * 0.085));
+        }
+    }
+}
+
+class VoxelAvatarCore {
+    constructor(mountEl = null, opts = {}) {
+        this.VOXEL = 0.095;
+        this._listeners = {};
+        this._mounted = false;
+        this._mode = opts.mode || 'full'; // 'full' | 'widget'
+        this._syncBridge = opts.syncBridge || null;
+        this._previewOverride = null;     // Non-destructive hover preview
+        this._lastFrameTime = 0;
+        this._fpsFrames = 0;
+        this._fpsLastCheck = performance.now();
+        this.currentFPS = 60;
+        this._sfx = new RetroSFX();
+        this._boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+        // Persisted Avatar, Shop & World State
+        this._state = {
+            player: { level: 1, xp: 0, gold: 500, streak: 14, name: 'Hero' },
+            devUnlockAll: opts.devUnlockAll !== undefined ? !!opts.devUnlockAll : false,
+            ownedOutfits: ['normal'],
+            ownedWeapons: { sword: 1, staff: 1, bow: 1, axe: 1, unarmed: 1 },
+            ownedPets: [],
+            ownedBiomes: ['grass'],
+            ownedBackSlots: ['none'],
+            equippedOutfit: 'normal',
+            equippedWeapon: { type: 'bow', tier: 1 },
+            equippedPets: ['jack_russell', 'springer'],
+            equippedBiome: 'grass',
+            equippedBackSlot: 'none',
+            autoSheath: false,
+            streakAura: 'none',
+            showNametag: true,
+            soundEnabled: false,
+            environment: { timeOfDay: 'day', weather: 'clear' },
+            staffOptions: { body: 'oak', stone: 'sapphire' },
+            appearance: {
+                hairStyle: 'medium',
+                hairColor: '#9b7a52',
+                facialHair: 'goatee',
+                topStyle: 'hoodie',
+                topColor: '#8c929c',
+                pantsColor: '#1c1e24',
+                shoesColor: '#f8fafc'
+            },
+            presets: {
+                'Casual': {
+                    equippedOutfit: 'normal',
+                    equippedWeapon: { type: 'bow', tier: 1 },
+                    equippedPets: ['jack_russell', 'springer'],
+                    equippedBiome: 'grass',
+                    equippedBackSlot: 'quiver',
+                    autoSheath: false,
+                    streakAura: 'none',
+                    environment: { timeOfDay: 'day', weather: 'clear' },
+                    animMode: 'idle'
+                },
+                'Deep Work': {
+                    equippedOutfit: 'wizard',
+                    equippedWeapon: { type: 'staff', tier: 5 },
+                    equippedPets: ['wisp'],
+                    equippedBiome: 'bonsai',
+                    equippedBackSlot: 'grimoire',
+                    autoSheath: false,
+                    streakAura: 'void',
+                    environment: { timeOfDay: 'night', weather: 'fireflies' },
+                    animMode: 'focus'
+                }
+            }
+        };
+
+        if (opts.initialState) this._mergeState(opts.initialState);
+        this._sfx.enabled = !!this._state.soundEnabled;
+
+        this._anim = {
+            mode: 'idle',
+            prevMode: 'idle',
+            oneShot: false,
+            oneShotType: null,
+            timer: 0,
+            vfxFired: false,
+            dustTimer: 0,
+            auraTimer: 0,
+            streakAuraTimer: 0,
+            fireTimer: 0,
+            grimoireTimer: 0,
+            blinkTimer: 2.6,
+            blinkPhase: 0,
+            camTargetPos: null,
+            camTargetLook: new THREE.Vector3(0, 1.35, 0),
+            levelBeamLife: 0,
+            speechText: '',
+            speechTimer: 0
+        };
+
+        this._clouds = [];
+        this._projectiles = [];
+        this._particles = [];
+        this._slashes = [];
+        this._weatherParticles = [];
+        this._petRigs = [];
+        this._obstacles = [];
+        this._biomeProps = { blinkLeds: [], flames: [], floatingPillars: [] };
+        this._rig = {};
+        this._raycaster = new THREE.Raycaster();
+        this._pointerDownPos = new THREE.Vector2();
+
+        if (mountEl) this.mount(mountEl);
+    }
+
+    // -------------------------------------------------------------------------
+    // EVENT EMITTER
+    // -------------------------------------------------------------------------
+    on(event, cb) {
+        if (!this._listeners[event]) this._listeners[event] = [];
+        this._listeners[event].push(cb);
+        return () => this.off(event, cb);
+    }
+    off(event, cb) {
+        if (!this._listeners[event]) return;
+        this._listeners[event] = this._listeners[event].filter(fn => fn !== cb);
+    }
+    _emit(event, payload) {
+        (this._listeners[event] || []).forEach(fn => {
+            try { fn(payload); } catch (err) { console.error('[VoxelAvatarCore]', err); }
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // DASHBOARD SYNC BRIDGE & HOVER PREVIEW API
+    // -------------------------------------------------------------------------
+    setSyncBridge(bridge) {
+        this._syncBridge = bridge || null;
+        this._emit('syncStatus', { status: this._syncBridge ? 'ready' : 'local', action: 'init' });
+    }
+
+    async _notifyStateSync(action = 'stateChange') {
+        const snapshot = this.getState();
+        this._emit('stateChange', snapshot);
+        if (this._syncBridge && typeof this._syncBridge.onSaveState === 'function') {
+            this._emit('syncStatus', { status: 'syncing', action });
+            try {
+                await this._syncBridge.onSaveState(snapshot, action);
+                this._emit('syncStatus', { status: 'synced', action });
+            } catch (err) {
+                this._emit('syncStatus', { status: 'error', action, error: err?.message || 'Sync failed' });
+            }
+        }
+    }
+
+    _getEffectiveOutfit() {
+        return (this._previewOverride && this._previewOverride.category === 'outfit')
+            ? this._previewOverride.id : this._state.equippedOutfit;
+    }
+    _getEffectiveWeapon() {
+        return (this._previewOverride && this._previewOverride.category === 'weapon')
+            ? { type: this._previewOverride.id, tier: this._previewOverride.tier || 1 }
+            : this._state.equippedWeapon;
+    }
+    _getEffectiveBiome() {
+        return (this._previewOverride && this._previewOverride.category === 'biome')
+            ? this._previewOverride.id : this._state.equippedBiome;
+    }
+    _getEffectiveBackSlot() {
+        return (this._previewOverride && this._previewOverride.category === 'backSlot')
+            ? this._previewOverride.id : this._state.equippedBackSlot;
+    }
+    _getEffectivePets() {
+        const base = this._state.equippedPets || [];
+        if (this._previewOverride && this._previewOverride.category === 'pet') {
+            return base.includes(this._previewOverride.id) ? base : [...base, this._previewOverride.id];
+        }
+        return base;
+    }
+
+    _rebuildCategory(category) {
+        if (!this._mounted) return;
+        if (category === 'outfit') this._rebuildOutfit();
+        else if (category === 'weapon') this._rebuildWeapon();
+        else if (category === 'biome') this._rebuildBiome();
+        else if (category === 'backSlot') this._rebuildBackSlot();
+        else if (category === 'pet') this._rebuildPets();
+    }
+
+    previewItem(category, itemId, tier = 1, label = '') {
+        const prevCat = this._previewOverride ? this._previewOverride.category : null;
+        this._previewOverride = { category, id: itemId, tier };
+        if (prevCat && prevCat !== category) this._rebuildCategory(prevCat);
+        this._rebuildCategory(category);
+        this._emit('previewChanged', { active: true, category, id: itemId, tier, label });
+    }
+
+    clearPreview() {
+        if (!this._previewOverride) return;
+        const prevCat = this._previewOverride.category;
+        this._previewOverride = null;
+        this._rebuildCategory(prevCat);
+        this._emit('previewChanged', { active: false, category: prevCat });
+    }
+
+    // -------------------------------------------------------------------------
+    // PUBLIC STATE & SHOP API
+    // -------------------------------------------------------------------------
+    getState() { return JSON.parse(JSON.stringify(this._state)); }
+    exportStateJSON() { return JSON.stringify(this._state, null, 2); }
+    importStateJSON(jsonStr) {
+        const parsed = JSON.parse(jsonStr);
+        this.setState(parsed);
+    }
+
+    setState(partialState) {
+        this._mergeState(partialState);
+        this._sfx.enabled = !!this._state.soundEnabled;
+        if (this._mounted) {
+            this._rebuildHairAndFace();
+            this._rebuildOutfit();
+            this._rebuildWeapon();
+            this._rebuildBackSlot();
+            this._rebuildPets();
+            this._rebuildBiome();
+            this._applyEnvironment();
+            this._updateNametagTexture();
+        }
+        this._notifyStateSync('setState');
+    }
+
+    setDevUnlockAll(bool) {
+        this._state.devUnlockAll = !!bool;
+        this._emit('stateChange', this.getState());
+    }
+
+    async addGold(amount) {
+        if (this._syncBridge && typeof this._syncBridge.onAddGold === 'function') {
+            this._emit('syncStatus', { status: 'syncing', action: 'addGold' });
+            try {
+                const res = await this._syncBridge.onAddGold({ amount, player: { ...this._state.player } });
+                if (res && res.ok === false) {
+                    this._emit('syncStatus', { status: 'error', action: 'addGold', error: res.reason });
+                    return res;
+                }
+                if (res && typeof res.gold === 'number') this._state.player.gold = res.gold;
+                else this._state.player.gold = Math.max(0, this._state.player.gold + amount);
+                this._emit('syncStatus', { status: 'synced', action: 'addGold' });
+            } catch (err) {
+                this._emit('syncStatus', { status: 'error', action: 'addGold', error: err?.message || 'Gold sync failed' });
+                return { ok: false, reason: 'Backend sync failed' };
+            }
+        } else {
+            this._state.player.gold = Math.max(0, this._state.player.gold + amount);
+        }
+        this._notifyStateSync('addGold');
+        return { ok: true, gold: this._state.player.gold };
+    }
+
+    async addXP(amount) {
+        if (this._syncBridge && typeof this._syncBridge.onAddXP === 'function') {
+            this._emit('syncStatus', { status: 'syncing', action: 'addXP' });
+            try {
+                const res = await this._syncBridge.onAddXP({ amount, player: { ...this._state.player } });
+                if (res && res.ok === false) {
+                    this._emit('syncStatus', { status: 'error', action: 'addXP', error: res.reason });
+                    return res;
+                }
+                if (res && typeof res.xp === 'number') this._state.player.xp = res.xp;
+                if (res && typeof res.level === 'number') this._state.player.level = res.level;
+                this._emit('syncStatus', { status: 'synced', action: 'addXP' });
+                if (res && typeof res.xp === 'number') {
+                    if (this._mounted) this._updateNametagTexture();
+                    this._notifyStateSync('addXP');
+                    if (res.leveledUp) this.triggerEvent('levelUp', { skipLevelAdd: true });
+                    return { ok: true };
+                }
+            } catch (err) {
+                this._emit('syncStatus', { status: 'error', action: 'addXP', error: err?.message || 'XP sync failed' });
+                return { ok: false, reason: 'Backend sync failed' };
+            }
+        }
+
+        this._state.player.xp += amount;
+        let leveledUp = false;
+        while (this._state.player.xp >= this._state.player.level * 100) {
+            this._state.player.xp -= this._state.player.level * 100;
+            this._state.player.level += 1;
+            leveledUp = true;
+        }
+        if (this._mounted) this._updateNametagTexture();
+        this._notifyStateSync('addXP');
+        if (leveledUp) this.triggerEvent('levelUp', { skipLevelAdd: true });
+        return { ok: true, leveledUp };
+    }
+
+    async buyItem(category, itemId, tier = 1) {
+        let item = null;
+        let alreadyOwned = false;
+        let markOwned = null;
+
+        if (category === 'outfit') {
+            item = AVATAR_CATALOG.outfits.find(o => o.id === itemId);
+            alreadyOwned = this._state.ownedOutfits.includes(itemId);
+            markOwned = () => this._state.ownedOutfits.push(itemId);
+        } else if (category === 'weapon') {
+            const group = AVATAR_CATALOG.weapons[itemId];
+            if (group) item = group.tiers.find(t => t.tier === tier);
+            alreadyOwned = (this._state.ownedWeapons[itemId] || 1) >= tier;
+            markOwned = () => { this._state.ownedWeapons[itemId] = Math.max(this._state.ownedWeapons[itemId] || 1, tier); };
+        } else if (category === 'pet') {
+            item = AVATAR_CATALOG.pets.find(o => o.id === itemId);
+            alreadyOwned = this._state.ownedPets.includes(itemId);
+            markOwned = () => this._state.ownedPets.push(itemId);
+        } else if (category === 'biome') {
+            item = AVATAR_CATALOG.biomes.find(o => o.id === itemId);
+            alreadyOwned = this._state.ownedBiomes.includes(itemId);
+            markOwned = () => this._state.ownedBiomes.push(itemId);
+        } else if (category === 'backSlot') {
+            item = AVATAR_CATALOG.backSlots.find(o => o.id === itemId);
+            alreadyOwned = this._state.ownedBackSlots.includes(itemId);
+            markOwned = () => this._state.ownedBackSlots.push(itemId);
+        }
+
+        if (!item) return { ok: false, reason: 'Item not found' };
+        if (alreadyOwned) return { ok: true, alreadyOwned: true };
+        if (!this._state.devUnlockAll) {
+            if (this._state.player.level < item.reqLevel) return { ok: false, reason: `Requires Level ${item.reqLevel}` };
+            if (this._state.player.gold < item.cost) return { ok: false, reason: `Need ${item.cost}G` };
+        }
+
+        if (this._syncBridge && typeof this._syncBridge.onBuyItem === 'function') {
+            this._emit('syncStatus', { status: 'syncing', action: 'buyItem' });
+            try {
+                const remoteRes = await this._syncBridge.onBuyItem({ category, itemId, tier, item, player: { ...this._state.player } });
+                if (remoteRes && remoteRes.ok === false) {
+                    this._emit('syncStatus', { status: 'error', action: 'buyItem', error: remoteRes.reason });
+                    return { ok: false, reason: remoteRes.reason || 'Purchase declined by server' };
+                }
+                if (remoteRes && typeof remoteRes.gold === 'number') {
+                    this._state.player.gold = remoteRes.gold;
+                } else if (!this._state.devUnlockAll) {
+                    this._state.player.gold -= item.cost;
+                }
+                this._emit('syncStatus', { status: 'synced', action: 'buyItem' });
+            } catch (err) {
+                this._emit('syncStatus', { status: 'error', action: 'buyItem', error: err?.message || 'Buy sync failed' });
+                return { ok: false, reason: 'Backend sync failed' };
+            }
+        } else if (!this._state.devUnlockAll) {
+            this._state.player.gold -= item.cost;
+        }
+
+        markOwned();
+        this._sfx.play('coin');
+        this._emit('itemPurchased', { category, id: itemId, tier, name: item.name, cost: item.cost });
+        this._notifyStateSync('buyItem');
+        return { ok: true };
+    }
+
+    equipOutfit(id) {
+        const item = AVATAR_CATALOG.outfits.find(o => o.id === id);
+        if (!item) return { ok: false, reason: 'Outfit not found' };
+        if (!this._state.ownedOutfits.includes(id) && !this._state.devUnlockAll) return { ok: false, reason: 'Outfit locked' };
+        this._previewOverride = null;
+        this._state.equippedOutfit = id;
+        if (this._mounted) this._rebuildOutfit();
+        this._emit('outfitChanged', { id });
+        this._notifyStateSync('equipOutfit');
+        return { ok: true };
+    }
+
+    unequipOutfit() { return this.equipOutfit('normal'); }
+
+    equipWeapon(type, tier = null) {
+        const group = AVATAR_CATALOG.weapons[type];
+        if (!group) return { ok: false, reason: 'Weapon not found' };
+        const targetTier = tier || this._state.ownedWeapons[type] || 1;
+        if ((this._state.ownedWeapons[type] || 1) < targetTier && !this._state.devUnlockAll) {
+            return { ok: false, reason: 'Tier locked' };
+        }
+        this._previewOverride = null;
+        this._state.equippedWeapon = { type, tier: targetTier };
+        if (this._mounted) this._rebuildWeapon();
+        this._emit('weaponChanged', { type, tier: targetTier });
+        this._notifyStateSync('equipWeapon');
+        return { ok: true };
+    }
+
+    setStaffOptions({ body, stone } = {}) {
+        if (body) this._state.staffOptions.body = body;
+        if (stone) this._state.staffOptions.stone = stone;
+        if (this._mounted && this._getEffectiveWeapon().type === 'staff') this._rebuildWeapon();
+        this._notifyStateSync('setStaffOptions');
+    }
+
+    setAppearance(opts = {}) {
+        Object.assign(this._state.appearance, opts);
+        if (this._mounted) {
+            this._rebuildHairAndFace();
+            if (this._getEffectiveOutfit() === 'normal') this._rebuildOutfit();
+        }
+        this._notifyStateSync('setAppearance');
+    }
+
+    equipPet(petId) {
+        if (petId === 'none') {
+            this._previewOverride = null;
+            this._state.equippedPets = [];
+            if (this._mounted) this._rebuildPets();
+            this._emit('petChanged', { ids: [] });
+            this._notifyStateSync('equipPet');
+            return { ok: true };
+        }
+        return this.togglePet(petId);
+    }
+
+    togglePet(petId) {
+        const item = AVATAR_CATALOG.pets.find(o => o.id === petId);
+        if (!item) return { ok: false, reason: 'Pet not found' };
+        const idx = this._state.equippedPets.indexOf(petId);
+        if (idx >= 0) {
+            this._state.equippedPets.splice(idx, 1);
+        } else {
+            if (!this._state.ownedPets.includes(petId) && !this._state.devUnlockAll) return { ok: false, reason: 'Pet locked' };
+            this._state.equippedPets.push(petId);
+        }
+        this._previewOverride = null;
+        if (this._mounted) this._rebuildPets();
+        this._emit('petChanged', { ids: [...this._state.equippedPets], toggled: petId });
+        this._notifyStateSync('togglePet');
+        return { ok: true };
+    }
+
+    equipBiome(biomeId) {
+        const item = AVATAR_CATALOG.biomes.find(o => o.id === biomeId);
+        if (!item) return { ok: false, reason: 'Biome not found' };
+        if (!this._state.ownedBiomes.includes(biomeId) && !this._state.devUnlockAll) return { ok: false, reason: 'Biome locked' };
+        this._previewOverride = null;
+        this._state.equippedBiome = biomeId;
+        if (this._mounted) this._rebuildBiome();
+        this._emit('biomeChanged', { id: biomeId });
+        this._notifyStateSync('equipBiome');
+        return { ok: true };
+    }
+
+    equipBackSlot(backId) {
+        const item = AVATAR_CATALOG.backSlots.find(o => o.id === backId);
+        if (!item) return { ok: false, reason: 'Back gear not found' };
+        if (!this._state.ownedBackSlots.includes(backId) && !this._state.devUnlockAll) return { ok: false, reason: 'Gear locked' };
+        this._previewOverride = null;
+        this._state.equippedBackSlot = backId;
+        if (this._mounted) this._rebuildBackSlot();
+        this._emit('backSlotChanged', { id: backId });
+        this._notifyStateSync('equipBackSlot');
+        return { ok: true };
+    }
+
+    setAutoSheath(bool) {
+        this._state.autoSheath = !!bool;
+        if (this._mounted) this._updateWeaponMountAttachment();
+        this._notifyStateSync('setAutoSheath');
+    }
+    setEnvironment({ timeOfDay, weather } = {}) {
+        if (timeOfDay) this._state.environment.timeOfDay = timeOfDay;
+        if (weather) this._state.environment.weather = weather;
+        if (this._mounted) this._applyEnvironment();
+        this._emit('environmentChanged', { ...this._state.environment });
+        this._notifyStateSync('setEnvironment');
+    }
+
+    setStreak(days) {
+        this._state.player.streak = Math.max(0, Math.floor(days));
+        if (this._mounted) this._updateNametagTexture();
+        this._notifyStateSync('setStreak');
+    }
+
+    setStreakAura(auraId) {
+        this._state.streakAura = auraId;
+        this._notifyStateSync('setStreakAura');
+    }
+
+    setShowNametag(bool) {
+        this._state.showNametag = !!bool;
+        if (this._nametagSprite) this._nametagSprite.visible = this._state.showNametag;
+        this._notifyStateSync('setShowNametag');
+    }
+
+    setSoundEnabled(bool) {
+        this._state.soundEnabled = !!bool;
+        this._sfx.enabled = this._state.soundEnabled;
+        if (this._sfx.enabled) this._sfx.play('coin');
+        this._notifyStateSync('setSoundEnabled');
+    }
+
+    say(text, durationMs = 3800) {
+        this._anim.speechText = String(text || '').trim();
+        this._anim.speechTimer = this._anim.speechText ? (durationMs / 1000) : 0;
+        if (this._mounted) this._updateSpeechTexture();
+        this._emit('speech', { text: this._anim.speechText });
+    }
+
+    savePreset(name) {
+        const clean = String(name || '').trim();
+        if (!clean) return { ok: false, reason: 'Enter a preset name' };
+        this._state.presets[clean] = {
+            equippedOutfit: this._state.equippedOutfit,
+            equippedWeapon: { ...this._state.equippedWeapon },
+            staffOptions: { ...this._state.staffOptions },
+            equippedPets: [...this._state.equippedPets],
+            equippedBiome: this._state.equippedBiome,
+            equippedBackSlot: this._state.equippedBackSlot,
+            autoSheath: this._state.autoSheath,
+            streakAura: this._state.streakAura,
+            environment: { ...this._state.environment },
+            animMode: this._anim.mode
+        };
+        this._emit('presetSaved', { name: clean });
+        this._notifyStateSync('savePreset');
+        return { ok: true };
+    }
+
+    loadPreset(name) {
+        const p = this._state.presets[name];
+        if (!p) return { ok: false, reason: 'Preset not found' };
+        this.setState({
+            equippedOutfit: p.equippedOutfit,
+            equippedWeapon: p.equippedWeapon,
+            staffOptions: p.staffOptions || this._state.staffOptions,
+            equippedPets: p.equippedPets || [],
+            equippedBiome: p.equippedBiome,
+            equippedBackSlot: p.equippedBackSlot,
+            autoSheath: !!p.autoSheath,
+            streakAura: p.streakAura || 'none',
+            environment: p.environment || { timeOfDay: 'day', weather: 'clear' }
+        });
+        if (p.animMode) this.playAnimation(p.animMode);
+        this.say(`Loaded: ${name}`, 2400);
+        this._sfx.play('task');
+        this._emit('presetLoaded', { name });
+        return { ok: true };
+    }
+
+    deletePreset(name) {
+        if (this._state.presets[name]) {
+            delete this._state.presets[name];
+            this._notifyStateSync('deletePreset');
+        }
+    }
+
+    playAnimation(name) {
+        if (name === 'attack') {
+            this.triggerAttack();
+            return;
+        }
+        this._anim.oneShot = false;
+        this._anim.oneShotType = null;
+        this._anim.mode = name;
+        this._anim.prevMode = name;
+        if (this._mounted) {
+            this._updateModePropsVisibility();
+            this._updateWeaponMountAttachment();
+        }
+    }
+
+    triggerAttack() {
+        this._anim.oneShot = true;
+        this._anim.oneShotType = 'attack';
+        this._anim.timer = 0;
+        this._anim.vfxFired = false;
+        if (this._mounted) this._updateWeaponMountAttachment();
+        this._emit('attack', { ...this._state.equippedWeapon });
+    }
+
+    triggerEvent(eventName, payload = {}) {
+        if (eventName === 'taskComplete') {
+            this._anim.oneShot = true;
+            this._anim.oneShotType = 'victory';
+            this._anim.timer = 0;
+            this._petRigs.forEach(p => { p.hopTimer = 1.6; });
+            this._sfx.play('task');
+            this.say(payload.message || 'Task crushed! +XP', 2800);
+            if (this._mounted) {
+                this._spawnBurst(new THREE.Vector3(0, 2.0, 0), [0xfacc15, 0x38bdf8, 0xa855f7, 0x4ade80, 0xfb7185], 28, 5.2, 4.2, true);
+            }
+        } else if (eventName === 'levelUp') {
+            if (!payload.skipLevelAdd) {
+                this._state.player.level += 1;
+                this._notifyStateSync('levelUp');
+            }
+            if (this._mounted) this._updateNametagTexture();
+            this._anim.oneShot = true;
+            this._anim.oneShotType = 'victory';
+            this._anim.timer = 0;
+            this._petRigs.forEach(p => { p.hopTimer = 2.0; });
+            this._anim.levelBeamLife = 1.7;
+            this._sfx.play('levelUp');
+            this.say(`LEVEL UP! Lv.${this._state.player.level}`, 3400);
+            if (this._mounted) {
+                this._spawnBurst(new THREE.Vector3(0, 1.8, 0), [0xfacc15, 0xfef08a, 0x38bdf8, 0xffffff], 36, 5.8, 3.2, true);
+            }
+        } else if (eventName === 'focus') {
+            this.playAnimation('focus');
+            this.say(payload.message || 'Deep Work Mode...', 2600);
+        } else if (eventName === 'rest') {
+            this.playAnimation('rest');
+            this.say(payload.message || 'Cozy campfire break', 2600);
+        } else if (eventName === 'idle') {
+            this.playAnimation('idle');
+        }
+        this._emit('dashboardEvent', { eventName, payload });
+    }
+
+    setMode(mode) {
+        this._mode = mode === 'widget' ? 'widget' : 'full';
+        if (this._controls) {
+            this._controls.enabled = this._mode === 'full';
+            this._controls.autoRotate = this._mode === 'widget';
+            this._controls.autoRotateSpeed = 1.6;
+        }
+        if (this._renderer) {
+            this._renderer.shadowMap.enabled = this._mode === 'full';
+            this._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this._mode === 'widget' ? 1.5 : 2));
+        }
+        setTimeout(() => this._onResize && this._onResize(), 50);
+    }
+
+    getMode() { return this._mode; }
+
+    setCameraPreset(preset) {
+        if (preset === 'iso') {
+            this._anim.camTargetPos = new THREE.Vector3(3.1, 2.55, 4.35);
+            this._anim.camTargetLook.set(0, 1.25, 0);
+        } else if (preset === 'front') {
+            this._anim.camTargetPos = new THREE.Vector3(0, 1.8, 4.8);
+            this._anim.camTargetLook.set(0, 1.25, 0);
+        } else if (preset === 'side') {
+            this._anim.camTargetPos = new THREE.Vector3(4.8, 1.8, 0);
+            this._anim.camTargetLook.set(0, 1.25, 0);
+        } else if (preset === 'face') {
+            this._anim.camTargetPos = new THREE.Vector3(0.45, 1.9, 2.35);
+            this._anim.camTargetLook.set(0, 1.62, 0);
+        }
+    }
+
+    exportAvatarPNG({ size = 256, pose = 'headshot' } = {}) {
+        if (!this._mounted || !this._renderer) return null;
+
+        const prevSize = new THREE.Vector2();
+        this._renderer.getSize(prevSize);
+        const prevPR = this._renderer.getPixelRatio();
+        const prevAspect = this._camera.aspect;
+        const prevPos = this._camera.position.clone();
+        const prevQuat = this._camera.quaternion.clone();
+        const prevRootRotY = this._rig.root.rotation.y;
+
+        const vis = {
+            island: this._islandGroup.visible,
+            clouds: this._cloudsGroup.visible,
+            pet: this._petGroup.visible,
+            campfire: this._campfireGroup.visible,
+            focus: this._focusGroup.visible,
+            beam: this._levelBeam.visible,
+            stars: this._starsGroup.visible,
+            weather: this._weatherGroup.visible,
+            nametag: this._nametagSprite.visible,
+            speech: this._speechSprite.visible
+        };
+
+        this._islandGroup.visible = false;
+        this._cloudsGroup.visible = false;
+        this._petGroup.visible = false;
+        this._campfireGroup.visible = false;
+        this._focusGroup.visible = false;
+        this._levelBeam.visible = false;
+        this._starsGroup.visible = false;
+        this._weatherGroup.visible = false;
+        this._nametagSprite.visible = false;
+        this._speechSprite.visible = false;
+        this._rig.root.rotation.y = 0;
+
+        this._renderer.setPixelRatio(1);
+        this._renderer.setSize(size, size, false);
+        this._camera.aspect = 1;
+        if (pose === 'full') {
+            this._camera.position.set(1.4, 1.9, 3.8);
+            this._camera.lookAt(0, 1.2, 0);
+        } else {
+            this._camera.position.set(0.42, 1.86, 2.38);
+            this._camera.lookAt(0, 1.62, 0);
+        }
+        this._camera.updateProjectionMatrix();
+
+        this._renderer.setClearColor(0x000000, 0);
+        this._renderer.clear();
+        this._renderer.render(this._scene, this._camera);
+        const dataUrl = this._renderer.domElement.toDataURL('image/png');
+
+        this._islandGroup.visible = vis.island;
+        this._cloudsGroup.visible = vis.clouds;
+        this._petGroup.visible = vis.pet;
+        this._campfireGroup.visible = vis.campfire;
+        this._focusGroup.visible = vis.focus;
+        this._levelBeam.visible = vis.beam;
+        this._starsGroup.visible = vis.stars;
+        this._weatherGroup.visible = vis.weather;
+        this._nametagSprite.visible = vis.nametag;
+        this._speechSprite.visible = vis.speech;
+        this._rig.root.rotation.y = prevRootRotY;
+
+        this._renderer.setPixelRatio(prevPR);
+        this._renderer.setSize(prevSize.x, prevSize.y, false);
+        this._camera.aspect = prevAspect;
+        this._camera.position.copy(prevPos);
+        this._camera.quaternion.copy(prevQuat);
+        this._camera.updateProjectionMatrix();
+        this._renderer.render(this._scene, this._camera);
+
+        this._emit('snapshotTaken', { size, pose, bytes: dataUrl.length });
+        return dataUrl;
+    }
+
+    // -------------------------------------------------------------------------
+    // LIFECYCLE: MOUNT & UNMOUNT
+    // -------------------------------------------------------------------------
+    mount(container) {
+        if (this._mounted) this.unmount();
+        this._container = container;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+
+        this._scene = new THREE.Scene();
+        this._camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+        this._camera.position.set(3.1, 2.55, 4.35);
+
+        this._renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+        this._renderer.setSize(w, h);
+        this._renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this._renderer.shadowMap.enabled = true;
+        this._renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(this._renderer.domElement);
+
+        this._controls = new OrbitControls(this._camera, this._renderer.domElement);
+        this._controls.enableDamping = true;
+        this._controls.dampingFactor = 0.07;
+        this._controls.target.set(0, 1.25, 0);
+        this._controls.minDistance = 2.0;
+        this._controls.maxDistance = 11.0;
+        this._controls.maxPolarAngle = Math.PI * 0.56;
+
+        // Lighting
+        this._hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x3b4252, 0.95);
+        this._scene.add(this._hemiLight);
+
+        const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
+        sun.position.set(5.5, 9.5, 6.5);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.near = 1;
+        sun.shadow.camera.far = 26;
+        const d = 4.8;
+        sun.shadow.camera.left = -d;
+        sun.shadow.camera.right = d;
+        sun.shadow.camera.top = d;
+        sun.shadow.camera.bottom = -d;
+        sun.shadow.bias = -0.0005;
+        this._sunLight = sun;
+        this._scene.add(sun);
+
+        const rim = new THREE.DirectionalLight(0x818cf8, 0.45);
+        rim.position.set(-5, 4, -5);
+        this._rimLight = rim;
+        this._scene.add(rim);
+
+        // Root Scene Groups
+        this._islandGroup = new THREE.Group();
+        this._cloudsGroup = new THREE.Group();
+        this._starsGroup = new THREE.Group();
+        this._weatherGroup = new THREE.Group();
+        this._petGroup = new THREE.Group();
+        this._campfireGroup = new THREE.Group();
+        this._focusGroup = new THREE.Group();
+        this._scene.add(
+            this._islandGroup, this._cloudsGroup, this._starsGroup,
+            this._weatherGroup, this._petGroup, this._campfireGroup, this._focusGroup
+        );
+
+        this._buildClouds();
+        this._buildStars();
+        this._buildCampfireProp();
+        this._buildFocusProp();
+        this._buildLevelUpBeam();
+        this._rebuildBiome();
+        this._initRig();
+        this._initNametagAndSpeech();
+        this._rebuildPets();
+        this._applyEnvironment();
+        this._updateModePropsVisibility();
+
+        this._onPointerDown = (e) => { this._pointerDownPos.set(e.clientX, e.clientY); };
+        this._onPointerUp = (e) => {
+            if (Math.hypot(e.clientX - this._pointerDownPos.x, e.clientY - this._pointerDownPos.y) > 7) return;
+            this._handleCanvasClick(e.clientX, e.clientY);
+        };
+        this._renderer.domElement.addEventListener('pointerdown', this._onPointerDown);
+        this._renderer.domElement.addEventListener('pointerup', this._onPointerUp);
+
+        this._onResize = () => {
+            if (!this._container || !this._renderer) return;
+            const cw = this._container.clientWidth || window.innerWidth;
+            const ch = this._container.clientHeight || window.innerHeight;
+            this._camera.aspect = cw / ch;
+            this._camera.updateProjectionMatrix();
+            this._renderer.setSize(cw, ch);
+        };
+        window.addEventListener('resize', this._onResize);
+
+        this._clock = new THREE.Clock();
+        this._mounted = true;
+        this.setMode(this._mode);
+        this._loop();
+    }
+
+    unmount() {
+        if (!this._mounted) return;
+        cancelAnimationFrame(this._rafId);
+        window.removeEventListener('resize', this._onResize);
+        if (this._renderer && this._renderer.domElement) {
+            this._renderer.domElement.removeEventListener('pointerdown', this._onPointerDown);
+            this._renderer.domElement.removeEventListener('pointerup', this._onPointerUp);
+        }
+        if (this._controls) this._controls.dispose();
+        if (this._scene) this._disposeGroup(this._scene);
+        if (this._renderer) {
+            this._renderer.dispose();
+            if (this._renderer.domElement.parentNode) {
+                this._renderer.domElement.parentNode.removeChild(this._renderer.domElement);
+            }
+        }
+        this._clouds = [];
+        this._projectiles = [];
+        this._particles = [];
+        this._slashes = [];
+        this._weatherParticles = [];
+        this._petRigs = [];
+        this._mounted = false;
+    }
+
+    // -------------------------------------------------------------------------
+    // INTERNAL HELPERS & VOXEL PRIMITIVES
+    // -------------------------------------------------------------------------
+    _mergeState(partial) {
+        if (partial.player) Object.assign(this._state.player, partial.player);
+        if (partial.appearance) Object.assign(this._state.appearance, partial.appearance);
+        if (partial.staffOptions) Object.assign(this._state.staffOptions, partial.staffOptions);
+        if (partial.equippedWeapon) Object.assign(this._state.equippedWeapon, partial.equippedWeapon);
+        if (partial.ownedWeapons) Object.assign(this._state.ownedWeapons, partial.ownedWeapons);
+        if (partial.environment) Object.assign(this._state.environment, partial.environment);
+        if (partial.presets) Object.assign(this._state.presets, partial.presets);
+        if (Array.isArray(partial.ownedOutfits)) this._state.ownedOutfits = [...partial.ownedOutfits];
+        if (Array.isArray(partial.ownedPets)) this._state.ownedPets = [...partial.ownedPets];
+        if (Array.isArray(partial.ownedBiomes)) this._state.ownedBiomes = [...partial.ownedBiomes];
+        if (Array.isArray(partial.ownedBackSlots)) this._state.ownedBackSlots = [...partial.ownedBackSlots];
+        if (Array.isArray(partial.equippedPets)) this._state.equippedPets = [...partial.equippedPets];
+        if (partial.equippedOutfit !== undefined) this._state.equippedOutfit = partial.equippedOutfit;
+        if (partial.equippedBiome !== undefined) this._state.equippedBiome = partial.equippedBiome;
+        if (partial.equippedBackSlot !== undefined) this._state.equippedBackSlot = partial.equippedBackSlot;
+        if (partial.autoSheath !== undefined) this._state.autoSheath = partial.autoSheath;
+        if (partial.streakAura !== undefined) this._state.streakAura = partial.streakAura;
+        if (partial.showNametag !== undefined) this._state.showNametag = partial.showNametag;
+        if (partial.soundEnabled !== undefined) this._state.soundEnabled = partial.soundEnabled;
+        if (partial.devUnlockAll !== undefined) this._state.devUnlockAll = partial.devUnlockAll;
+    }
+
+    _disposeGroup(group) {
+        while (group.children.length > 0) {
+            const child = group.children[0];
+            if (child.children && child.children.length > 0) this._disposeGroup(child);
+            if (child.geometry && child.geometry !== this._boxGeo) child.geometry.dispose();
+            if (child.material) {
+                if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+                else child.material.dispose();
+            }
+            group.remove(child);
+        }
+    }
+
+    _vox(parent, x, y, z, color, sx = 1, sy = 1, sz = 1, opts = {}) {
+        const mat = new THREE.MeshStandardMaterial({
+            color,
+            roughness: opts.roughness !== undefined ? opts.roughness : 0.72,
+            metalness: opts.metalness !== undefined ? opts.metalness : 0.08,
+            emissive: opts.emissive !== undefined ? opts.emissive : 0x000000,
+            emissiveIntensity: opts.emissiveIntensity !== undefined ? opts.emissiveIntensity : 0,
+            transparent: !!opts.transparent,
+            opacity: opts.opacity !== undefined ? opts.opacity : 1
+        });
+        const mesh = new THREE.Mesh(this._boxGeo, mat);
+        mesh.scale.set(sx * this.VOXEL, sy * this.VOXEL, sz * this.VOXEL);
+        mesh.position.set(x * this.VOXEL, y * this.VOXEL, z * this.VOXEL);
+        mesh.castShadow = opts.castShadow !== false;
+        mesh.receiveShadow = opts.receiveShadow !== false;
+        parent.add(mesh);
+        return mesh;
+    }
+
+    _shadeHex(hexStr, factor) {
+        const c = new THREE.Color(hexStr);
+        c.multiplyScalar(factor);
+        return c.getHex();
+    }
+
+    // -------------------------------------------------------------------------
+    // ENVIRONMENT: CLOUDS, STARS, WEATHER & DAY/NIGHT
+    // -------------------------------------------------------------------------
+    _buildClouds() {
+        this._disposeGroup(this._cloudsGroup);
+        this._clouds = [];
+        const coords = [
+            [-6.5, 4.6, -5.5, 0.25], [6.2, 5.2, -6.5, 0.18],
+            [-2.2, 5.8, -8.0, 0.22], [4.8, 3.9, -4.8, 0.30]
+        ];
+        coords.forEach(([cx, cy, cz, spd]) => {
+            const cloud = new THREE.Group();
+            cloud.position.set(cx, cy, cz);
+            this._vox(cloud, 0, 0, 0, 0xf8fafc, 12, 3.5, 6, { castShadow: false, roughness: 0.9 });
+            this._vox(cloud, 2, 2.2, 0.4, 0xffffff, 7, 3, 4.5, { castShadow: false, roughness: 0.9 });
+            this._vox(cloud, -3.5, 1.5, -0.5, 0xe2e8f0, 5, 2.5, 4, { castShadow: false, roughness: 0.9 });
+            this._cloudsGroup.add(cloud);
+            this._clouds.push({ group: cloud, speed: spd, baseY: cy, phase: Math.random() * 6.28 });
+        });
+    }
+
+    _buildStars() {
+        this._disposeGroup(this._starsGroup);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+        for (let i = 0; i < 65; i++) {
+            const m = new THREE.Mesh(this._boxGeo, mat);
+            const rad = 16 + Math.random() * 14;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = 0.25 + Math.random() * 1.1;
+            m.position.set(Math.sin(phi) * Math.cos(theta) * rad, Math.cos(phi) * rad + 2, Math.sin(phi) * Math.sin(theta) * rad);
+            m.scale.setScalar(0.08 + Math.random() * 0.1);
+            this._starsGroup.add(m);
+        }
+        this._starsGroup.visible = false;
+    }
+
+    _applyEnvironment() {
+        if (!this._hemiLight || !this._sunLight) return;
+        this._updateModePropsVisibility();
+        let tod = this._state.environment.timeOfDay;
+        if (tod === 'auto') {
+            const hr = new Date().getHours();
+            if (hr >= 7 && hr < 17) tod = 'day';
+            else if ((hr >= 17 && hr < 20) || (hr >= 5 && hr < 7)) tod = 'sunset';
+            else tod = 'night';
+        }
+
+        if (tod === 'day') {
+            this._hemiLight.color.setHex(0xdbeafe);
+            this._hemiLight.groundColor.setHex(0x3b4252);
+            this._hemiLight.intensity = 0.95;
+            this._sunLight.color.setHex(0xfffbeb);
+            this._sunLight.intensity = 1.35;
+            this._sunLight.position.set(5.5, 9.5, 6.5);
+            this._rimLight.color.setHex(0x818cf8);
+            this._rimLight.intensity = 0.45;
+            this._starsGroup.visible = false;
+            this._cloudsGroup.visible = true;
+        } else if (tod === 'sunset') {
+            this._hemiLight.color.setHex(0xfdba74);
+            this._hemiLight.groundColor.setHex(0x312e81);
+            this._hemiLight.intensity = 0.78;
+            this._sunLight.color.setHex(0xf97316);
+            this._sunLight.intensity = 1.25;
+            this._sunLight.position.set(-7.5, 4.2, 5.5);
+            this._rimLight.color.setHex(0xc084fc);
+            this._rimLight.intensity = 0.65;
+            this._starsGroup.visible = true;
+            this._cloudsGroup.visible = true;
+        } else {
+            this._hemiLight.color.setHex(0x312e81);
+            this._hemiLight.groundColor.setHex(0x090b12);
+            this._hemiLight.intensity = 0.45;
+            this._sunLight.color.setHex(0x93c5fd);
+            this._sunLight.intensity = 0.55;
+            this._sunLight.position.set(-4.5, 9.0, -5.5);
+            this._rimLight.color.setHex(0x6366f1);
+            this._rimLight.intensity = 0.75;
+            this._starsGroup.visible = true;
+            this._cloudsGroup.visible = false;
+        }
+
+        this._disposeGroup(this._weatherGroup);
+        this._weatherParticles = [];
+        const w = this._state.environment.weather;
+        if (w === 'rain') {
+            const mat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.65 });
+            for (let i = 0; i < 60; i++) {
+                const m = new THREE.Mesh(this._boxGeo, mat);
+                m.scale.set(0.03, 0.36, 0.03);
+                m.position.set((Math.random() - 0.5) * 6.5, Math.random() * 6.5, (Math.random() - 0.5) * 6.5);
+                this._weatherGroup.add(m);
+                this._weatherParticles.push({ mesh: m, type: 'rain', speed: 7.5 + Math.random() * 3 });
+            }
+        } else if (w === 'snow') {
+            const mat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.9 });
+            for (let i = 0; i < 55; i++) {
+                const m = new THREE.Mesh(this._boxGeo, mat);
+                m.scale.setScalar(0.06 + Math.random() * 0.05);
+                m.position.set((Math.random() - 0.5) * 6.5, Math.random() * 6.0, (Math.random() - 0.5) * 6.5);
+                this._weatherGroup.add(m);
+                this._weatherParticles.push({ mesh: m, type: 'snow', speed: 0.8 + Math.random() * 0.8, phase: Math.random() * 6.28 });
+            }
+        } else if (w === 'fireflies') {
+            for (let i = 0; i < 24; i++) {
+                const col = i % 3 === 0 ? 0xa78bfa : 0xfef08a;
+                const m = new THREE.Mesh(this._boxGeo, new THREE.MeshBasicMaterial({ color: col }));
+                m.scale.setScalar(0.065);
+                const bx = (Math.random() - 0.5) * 4.8;
+                const by = 0.4 + Math.random() * 2.6;
+                const bz = (Math.random() - 0.5) * 4.8;
+                m.position.set(bx, by, bz);
+                this._weatherGroup.add(m);
+                this._weatherParticles.push({ mesh: m, type: 'firefly', bx, by, bz, phase: Math.random() * 6.28, spd: 0.8 + Math.random() * 0.9 });
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // NAMETAG, SPEECH BUBBLE & CLICK-TO-PET
+    // -------------------------------------------------------------------------
+    _initNametagAndSpeech() {
+        this._nametagCanvas = document.createElement('canvas');
+        this._nametagCanvas.width = 512;
+        this._nametagCanvas.height = 96;
+        this._nametagTex = new THREE.CanvasTexture(this._nametagCanvas);
+        this._nametagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this._nametagTex, transparent: true, depthTest: false }));
+        this._nametagSprite.scale.set(2.1, 0.4, 1);
+        this._nametagSprite.position.set(0, 2.55, 0);
+        this._rig.root.add(this._nametagSprite);
+        this._updateNametagTexture();
+
+        this._speechCanvas = document.createElement('canvas');
+        this._speechCanvas.width = 512;
+        this._speechCanvas.height = 128;
+        this._speechTex = new THREE.CanvasTexture(this._speechCanvas);
+        this._speechSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this._speechTex, transparent: true, depthTest: false }));
+        this._speechSprite.scale.set(2.4, 0.6, 1);
+        this._speechSprite.position.set(0, 3.05, 0);
+        this._speechSprite.visible = false;
+        this._rig.root.add(this._speechSprite);
+    }
+
+    _updateNametagTexture() {
+        if (!this._nametagCanvas) return;
+        const ctx = this._nametagCanvas.getContext('2d');
+        ctx.clearRect(0, 0, 512, 96);
+        const p = this._state.player;
+        const text = `Lv.${p.level}  •  🔥 ${p.streak}-Day Streak`;
+        ctx.font = 'bold 28px "JetBrains Mono", monospace';
+        const tw = Math.min(460, ctx.measureText(text).width + 44);
+        const rx = (512 - tw) / 2;
+
+        ctx.fillStyle = 'rgba(13, 15, 23, 0.84)';
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.85)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(rx, 18, tw, 60, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 256, 49);
+        this._nametagTex.needsUpdate = true;
+        this._nametagSprite.visible = !!this._state.showNametag;
+    }
+
+    _updateSpeechTexture() {
+        if (!this._speechCanvas) return;
+        const txt = this._anim.speechText;
+        if (!txt) {
+            this._speechSprite.visible = false;
+            return;
+        }
+        const ctx = this._speechCanvas.getContext('2d');
+        ctx.clearRect(0, 0, 512, 128);
+        ctx.font = 'bold 28px "Inter", sans-serif';
+        const tw = Math.min(480, Math.max(150, ctx.measureText(txt).width + 52));
+        const rx = (512 - tw) / 2;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#1e1b4b';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.roundRect(rx, 14, tw, 76, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(242, 88);
+        ctx.lineTo(256, 112);
+        ctx.lineTo(270, 88);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(txt, 256, 53, tw - 28);
+
+        this._speechTex.needsUpdate = true;
+        this._speechSprite.visible = true;
+    }
+
+    _handleCanvasClick(clientX, clientY) {
+        if (!this._renderer || !this._camera) return;
+        const rect = this._renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+            ((clientX - rect.left) / rect.width) * 2 - 1,
+            -((clientY - rect.top) / rect.height) * 2 + 1
+        );
+        this._raycaster.setFromCamera(ndc, this._camera);
+
+        for (const pr of this._petRigs) {
+            if (this._raycaster.intersectObject(pr.root, true).length > 0) {
+                pr.hopTimer = 1.3;
+                const wp = new THREE.Vector3();
+                pr.root.getWorldPosition(wp);
+                wp.y += 0.75;
+                this._spawnHearts(wp, 6);
+                this._sfx.play('pet');
+                const msg = pr.petId === 'jack_russell' ? 'Good boy, Alfie!' : (pr.petId === 'springer' ? 'Good girl, Millie!' : 'Happy Wisp!');
+                this.say(msg, 2200);
+                this._emit('petted', { target: pr.petId });
+                return;
+            }
+        }
+        if (this._raycaster.intersectObject(this._rig.root, true).length > 0) {
+            this._spawnHearts(new THREE.Vector3(0, 2.1, 0), 5);
+            this._sfx.play('pet');
+            this.say('Ready for the next quest!', 2200);
+            this._emit('petted', { target: 'character' });
+        }
+    }
+
+    _spawnHearts(origin, count = 6) {
+        const heartCols = [0xf43f5e, 0xfb7185, 0xfecdd3];
+        for (let i = 0; i < count; i++) {
+            const grp = new THREE.Group();
+            const col = heartCols[i % heartCols.length];
+            const opts = { emissive: col, emissiveIntensity: 0.75, castShadow: false };
+            this._vox(grp, -0.35, 0.3, 0, col, 0.55, 0.55, 0.4, opts);
+            this._vox(grp,  0.35, 0.3, 0, col, 0.55, 0.55, 0.4, opts);
+            this._vox(grp,  0.0, -0.2, 0, col, 0.7,  0.65, 0.4, opts);
+            grp.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.2, (Math.random() - 0.5) * 0.5));
+            this._scene.add(grp);
+            this._particles.push({
+                mesh: grp,
+                vel: new THREE.Vector3((Math.random() - 0.5) * 0.7, 1.3 + Math.random() * 0.7, (Math.random() - 0.5) * 0.7),
+                gravity: -0.2,
+                life: 0,
+                maxLife: 0.95 + Math.random() * 0.35,
+                spin: 2.2,
+                isGroup: true
+            });
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // DASHBOARD REACTIVE PROPS (CAMPFIRE, FOCUS RUNES, LEVEL-UP BEAM)
+    // -------------------------------------------------------------------------
+    _buildCampfireProp() {
+        this._disposeGroup(this._campfireGroup);
+        this._campfireGroup.position.set(0, 0, 1.15);
+        this._vox(this._campfireGroup, 0, 0.6, 0, 0x5c3a21, 5.2, 1.1, 1.3);
+        const log2 = this._vox(this._campfireGroup, 0, 0.9, 0, 0x452814, 1.3, 1.1, 5.2);
+        log2.rotation.y = 0.25;
+        [[-3.2, 0], [3.2, 0], [0, -3.2], [0, 3.2], [-2.3, 2.3], [2.3, -2.3]].forEach(([sx, sz]) => {
+            this._vox(this._campfireGroup, sx, 0.6, sz, 0x64748b, 1.5, 1.2, 1.5);
+        });
+        this._campFlames = [
+            this._vox(this._campfireGroup, 0, 2.1, 0, 0xf97316, 2.0, 2.4, 2.0, { emissive: 0xea580c, emissiveIntensity: 1.1, castShadow: false }),
+            this._vox(this._campfireGroup, 0, 3.1, 0, 0xfacc15, 1.2, 1.8, 1.2, { emissive: 0xfacc15, emissiveIntensity: 1.3, castShadow: false })
+        ];
+        this._campLight = new THREE.PointLight(0xf97316, 2.0, 5.5);
+        this._campLight.position.set(0, 0.55, 0);
+        this._campfireGroup.add(this._campLight);
+        this._campfireGroup.visible = false;
+    }
+
+    _buildFocusProp() {
+        this._disposeGroup(this._focusGroup);
+        this._focusRuneRing = new THREE.Group();
+        this._focusRuneRing.position.set(0, 0.08, 0);
+        this._focusGroup.add(this._focusRuneRing);
+        for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const col = i % 2 === 0 ? 0x8b5cf6 : 0x38bdf8;
+            this._vox(this._focusRuneRing, Math.cos(a) * 11, 0, Math.sin(a) * 11, col, 1.3, 0.35, 1.3, { emissive: col, emissiveIntensity: 1.1, castShadow: false });
+        }
+        this._focusBookOrbit = new THREE.Group();
+        this._focusBookOrbit.position.set(0, 1.15, 0);
+        this._focusGroup.add(this._focusBookOrbit);
+        const book = new THREE.Group();
+        book.position.set(0.95, 0, 0);
+        this._vox(book, -1.2, 0, 0, 0x4c1d95, 2.2, 0.35, 3.0);
+        this._vox(book,  1.2, 0, 0, 0x4c1d95, 2.2, 0.35, 3.0);
+        this._vox(book, -1.1, 0.3, 0, 0xfef3c7, 2.0, 0.25, 2.6, { emissive: 0xfef08a, emissiveIntensity: 0.3 });
+        this._vox(book,  1.1, 0.3, 0, 0xfef3c7, 2.0, 0.25, 2.6, { emissive: 0xfef08a, emissiveIntensity: 0.3 });
+        this._focusBookOrbit.add(book);
+        this._focusGroup.visible = false;
+    }
+
+    _buildLevelUpBeam() {
+        const geo = new THREE.CylinderGeometry(0.9, 1.1, 7.5, 16, 1, true);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+        this._levelBeam = new THREE.Mesh(geo, mat);
+        this._levelBeam.position.set(0, 3.6, 0);
+        this._levelBeam.visible = false;
+        this._scene.add(this._levelBeam);
+    }
+
+    _isNight() {
+        let tod = this._state.environment.timeOfDay;
+        if (tod === 'auto') { const hr = new Date().getHours(); tod = (hr >= 7 && hr < 17) ? 'day' : (((hr >= 17 && hr < 20) || (hr >= 5 && hr < 7)) ? 'sunset' : 'night'); }
+        return tod === 'night';
+    }
+    _updateModePropsVisibility() {
+        if (this._campfireGroup) this._campfireGroup.visible = (this._anim.mode === 'rest' || this._isNight());
+        if (this._focusGroup) this._focusGroup.visible = (this._anim.mode === 'focus');
+    }
+
+    // -------------------------------------------------------------------------
+    // UNLOCKABLE ISLAND BIOMES (WITH OBSTACLE COLLISION BOUNDS)
+    // -------------------------------------------------------------------------
+    _rebuildBiome() {
+        this._disposeGroup(this._islandGroup);
+        this._biomeProps = { blinkLeds: [], flames: [], floatingPillars: [] };
+        this._obstacles = [];
+        const V = this.VOXEL;
+        const addObs = (vx, vz, r) => this._obstacles.push({ x: vx * V, z: vz * V, r });
+        const id = this._getEffectiveBiome();
+
+        if (id === 'grass') {
+            this._vox(this._islandGroup, 0, -1.2, 0, 0x4ade80, 40, 2.4, 40);
+            const grassShades = [0x22c55e, 0x4ade80, 0x65a30d, 0x34d399];
+            for (let gx = -16; gx <= 16; gx += 4) {
+                for (let gz = -16; gz <= 16; gz += 4) {
+                    if ((Math.abs(gx * 3 + gz * 7) % 5) === 0) {
+                        const col = grassShades[(Math.abs(gx + gz) / 4) % grassShades.length | 0];
+                        this._vox(this._islandGroup, gx, 0.06, gz, col, 4.0, 0.25, 4.0, { castShadow: false });
+                    }
+                }
+            }
+            for (let e = -16; e <= 16; e += 8) {
+                const h1 = 1.6 + ((Math.abs(e) % 16) === 0 ? 1.2 : 0.4);
+                const h2 = 1.4 + ((Math.abs(e) % 16) !== 0 ? 1.3 : 0.4);
+                this._vox(this._islandGroup, e, -1.2 - h1 * 0.35,  20.1, 0x22c55e, 4.4, h1, 0.9);
+                this._vox(this._islandGroup, e, -1.2 - h2 * 0.35, -20.1, 0x22c55e, 4.4, h2, 0.9);
+                this._vox(this._islandGroup,  20.1, -1.2 - h2 * 0.35, e, 0x22c55e, 0.9, h2, 4.4);
+                this._vox(this._islandGroup, -20.1, -1.2 - h1 * 0.35, e, 0x22c55e, 0.9, h1, 4.4);
+            }
+            this._vox(this._islandGroup, 0, -4.6, 0, 0x7c5333, 37, 4.4, 37);
+            this._vox(this._islandGroup, -14, -5.8, 12, 0x6b4428, 9, 4.2, 9);
+            this._vox(this._islandGroup,  13, -6.2, -13, 0x6b4428, 10, 4.6, 10);
+            this._vox(this._islandGroup, 0, -8.4, 0, 0x64748b, 27, 3.8, 27);
+            this._vox(this._islandGroup, 6, -10.8, 4, 0x475569, 17, 3.4, 17);
+            this._vox(this._islandGroup, -2, -13.4, -2, 0x334155, 10, 3.2, 10);
+            this._vox(this._islandGroup, 0, -15.6, 0, 0x1e293b, 4.5, 2.4, 4.5);
+
+            // Chunky Cube World voxel tree
+            this._vox(this._islandGroup, -14, 3.5, -13, 0x6b4226, 2.6, 7.0, 2.6);
+            this._vox(this._islandGroup, -13.2, 1.0, -12.2, 0x5c361e, 3.8, 2.0, 3.8);
+            this._vox(this._islandGroup, -14, 8.2, -13, 0x16a34a, 9.2, 3.6, 9.2);
+            this._vox(this._islandGroup, -14, 11.2, -13, 0x22c55e, 6.8, 3.0, 6.8);
+            this._vox(this._islandGroup, -14, 13.4, -13, 0x4ade80, 3.8, 2.0, 3.8);
+            addObs(-13.8, -12.8, 0.44);
+
+            // Mossy boulders
+            this._vox(this._islandGroup, 14, 1.3, -12, 0x64748b, 4.2, 2.6, 3.8);
+            this._vox(this._islandGroup, 15.8, 0.8, -10.2, 0x94a3b8, 2.4, 1.6, 2.4);
+            this._vox(this._islandGroup, 13.8, 2.7, -12, 0x22c55e, 3.2, 0.6, 2.8);
+            addObs(14.5, -11.5, 0.48);
+
+            // Wildflowers
+            [[-11, 13, 0xfacc15], [15, 12, 0xf472b6], [-15, 3, 0x38bdf8], [11, -15, 0xfacc15], [16, 4, 0xfb7185]].forEach(([fx, fz, col]) => {
+                this._vox(this._islandGroup, fx, 0.7, fz, 0x15803d, 0.7, 1.4, 0.7);
+                this._vox(this._islandGroup, fx, 1.6, fz, col, 1.5, 1.1, 1.5);
+                this._vox(this._islandGroup, fx, 2.1, fz, 0xfef9c3, 0.6, 0.5, 0.6);
+                addObs(fx, fz, 0.22);
+            });
+        } else if (id === 'bonsai') {
+            this._vox(this._islandGroup, 0, -1.2, 0, 0xe7e5e4, 40, 2.4, 40);
+            this._vox(this._islandGroup, 0, -4.6, 0, 0x57534e, 36, 4.4, 36);
+            this._vox(this._islandGroup, 0, -8.2, 0, 0x44403c, 24, 3.4, 24);
+            this._vox(this._islandGroup, 0, -11.0, 0, 0x292524, 12, 2.8, 12);
+            for (let z = -16; z <= 16; z += 4) {
+                this._vox(this._islandGroup, 0, 0.1, z, 0xd6d3d1, 36, 0.25, 0.6, { castShadow: false });
+            }
+            [[-6, 11], [4, 14], [12, 6]].forEach(([sx, sz]) => this._vox(this._islandGroup, sx, 0.35, sz, 0x64748b, 4.2, 0.7, 3.4));
+            this._vox(this._islandGroup, -14, 1.2, -13, 0x7c2d12, 6, 2.4, 6);
+            this._vox(this._islandGroup, -14, 4.5, -13, 0x5c3a21, 2.4, 5.0, 2.4);
+            this._vox(this._islandGroup, -12, 7.2, -12, 0x5c3a21, 4.5, 1.8, 2.0);
+            this._vox(this._islandGroup, -11, 9.2, -12, 0xec4899, 9.5, 2.8, 8.5);
+            this._vox(this._islandGroup, -15, 11.4, -14, 0xf472b6, 6.5, 2.4, 6.5);
+            addObs(-14, -13, 0.52);
+            this._vox(this._islandGroup, 14, 1.5, -13, 0x94a3b8, 2.6, 3.0, 2.6);
+            this._vox(this._islandGroup, 14, 3.6, -13, 0xfef08a, 1.8, 1.6, 1.8, { emissive: 0xfacc15, emissiveIntensity: 0.9 });
+            this._vox(this._islandGroup, 14, 4.9, -13, 0x64748b, 3.8, 1.1, 3.8);
+            addObs(14, -13, 0.36);
+        } else if (id === 'neon') {
+            this._vox(this._islandGroup, 0, -1.2, 0, 0x1e293b, 42, 2.4, 42, { metalness: 0.35, roughness: 0.5 });
+            this._vox(this._islandGroup, 0, -4.8, 0, 0x0f172a, 38, 4.8, 38);
+            this._vox(this._islandGroup, 0, 0.15, 21, 0x3b82f6, 42, 0.6, 0.8, { emissive: 0x3b82f6, emissiveIntensity: 1.4, castShadow: false });
+            this._vox(this._islandGroup, 0, 0.15, -21, 0x8b5cf6, 42, 0.6, 0.8, { emissive: 0x8b5cf6, emissiveIntensity: 1.4, castShadow: false });
+            this._vox(this._islandGroup, 21, 0.15, 0, 0x8b5cf6, 0.8, 0.6, 42, { emissive: 0x8b5cf6, emissiveIntensity: 1.4, castShadow: false });
+            this._vox(this._islandGroup, -21, 0.15, 0, 0x3b82f6, 0.8, 0.6, 42, { emissive: 0x3b82f6, emissiveIntensity: 1.4, castShadow: false });
+            this._vox(this._islandGroup, -15, 5.5, -14, 0x090b12, 5.5, 11, 5.0);
+            addObs(-15, -14, 0.52);
+            for (let i = 0; i < 4; i++) {
+                const led = this._vox(this._islandGroup, -14 + (i % 2) * 1.6, 2.5 + i * 2.1, -11.4, i % 2 === 0 ? 0x38bdf8 : 0xa855f7, 0.8, 0.5, 0.3, { emissive: i % 2 === 0 ? 0x38bdf8 : 0xa855f7, emissiveIntensity: 1.4, castShadow: false });
+                this._biomeProps.blinkLeds.push({ mesh: led, phase: i * 1.4 });
+            }
+            this._vox(this._islandGroup, 15, 5.5, -15, 0x475569, 0.8, 11, 0.8);
+            addObs(15, -15, 0.25);
+            const ant = this._vox(this._islandGroup, 15, 11.4, -15, 0xf43f5e, 1.2, 1.2, 1.2, { emissive: 0xf43f5e, emissiveIntensity: 1.5, castShadow: false });
+            this._biomeProps.blinkLeds.push({ mesh: ant, phase: 2.2 });
+        } else if (id === 'keep') {
+            this._vox(this._islandGroup, 0, -1.2, 0, 0x64748b, 42, 2.4, 42);
+            this._vox(this._islandGroup, 0, -5.0, 0, 0x475569, 39, 5.2, 39);
+            [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(([bx, bz]) => {
+                this._vox(this._islandGroup, bx, 2.2, bz, 0x94a3b8, 5, 4.4, 5);
+                this._vox(this._islandGroup, bx, 5.0, bz, 0x64748b, 5.6, 1.2, 5.6);
+                addObs(bx, bz, 0.46);
+            });
+            this._vox(this._islandGroup, -15, 6.6, -15, 0x334155, 0.9, 2.6, 0.9);
+            const fl = this._vox(this._islandGroup, -15, 8.4, -15, 0xf97316, 1.4, 1.8, 1.4, { emissive: 0xf97316, emissiveIntensity: 1.3, castShadow: false });
+            this._biomeProps.flames.push(fl);
+            const tl = new THREE.PointLight(0xf97316, 1.4, 5);
+            tl.position.set(-15 * this.VOXEL, 9 * this.VOXEL, -15 * this.VOXEL);
+            this._islandGroup.add(tl);
+
+            // --- Medieval village details ---
+            const I = this._islandGroup;
+            for (let z = -16; z <= 10; z += 3) this._vox(I, (z % 2 === 0 ? 0.6 : -0.6), 0.08, z, 0xcbd5e1, 3.2, 0.2, 2.4, { castShadow: false });
+            for (let x = -14; x <= 14; x += 4) {
+                if (Math.abs(x) <= 5) continue;
+                this._vox(I, x, 2.0, -18.5, 0x94a3b8, 3.8, 4.0, 2.2);
+                this._vox(I, x - 1, 4.6, -18.5, 0x64748b, 1.4, 1.2, 2.2);
+                this._vox(I, x + 1, 4.6, -18.5, 0x64748b, 1.4, 1.2, 2.2);
+            }
+            this._vox(I, -4.6, 3.2, -18.5, 0x94a3b8, 2.6, 6.4, 2.8);
+            this._vox(I, 4.6, 3.2, -18.5, 0x94a3b8, 2.6, 6.4, 2.8);
+            this._vox(I, 0, 6.6, -18.5, 0x64748b, 11.8, 1.6, 2.8);
+            this._vox(I, 0, 2.4, -19.0, 0x0f172a, 6.4, 4.8, 0.6);
+            for (let b = -2; b <= 2; b++) this._vox(I, b * 1.2, 2.6, -18.6, 0x334155, 0.4, 4.6, 0.4);
+            [-7.4, 7.4].forEach((tx) => {
+                this._vox(I, tx, 2.2, -17.2, 0x5c3a21, 0.7, 4.4, 0.7);
+                const gf = this._vox(I, tx, 4.9, -17.2, 0xf97316, 1.3, 1.7, 1.3, { emissive: 0xf97316, emissiveIntensity: 1.3, castShadow: false });
+                this._biomeProps.flames.push(gf);
+            });
+            [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(([bx, bz]) => {
+                this._vox(I, bx, 8.6, bz, 0x5c3a21, 0.5, 6.2, 0.5);
+                this._vox(I, bx + 1.6, 9.8, bz, 0xb91c1c, 3.0, 2.0, 0.3);
+                this._vox(I, bx + 1.6, 9.8, bz + 0.2, 0xfacc15, 0.9, 0.9, 0.3);
+            });
+            // well
+            this._vox(I, -11, 1.2, -6, 0x94a3b8, 5, 2.4, 5);
+            this._vox(I, -11, 2.2, -6, 0x1e3a5f, 3.2, 0.5, 3.2, { castShadow: false });
+            this._vox(I, -12.9, 3.6, -6, 0x5c3a21, 0.7, 5.0, 0.7);
+            this._vox(I, -9.1, 3.6, -6, 0x5c3a21, 0.7, 5.0, 0.7);
+            this._vox(I, -11, 6.4, -6, 0x8c2f2b, 5.6, 1.0, 3.8);
+            this._vox(I, -11, 7.2, -6, 0x7a2622, 3.6, 0.8, 3.0);
+            addObs(-11, -6, 0.5);
+            // barrels & crate
+            [[13, -9], [15.4, -10.4]].forEach(([bx, bz]) => {
+                this._vox(I, bx, 1.6, bz, 0x7c4a26, 2.6, 3.2, 2.6);
+                this._vox(I, bx, 1.0, bz, 0x334155, 2.8, 0.4, 2.8);
+                this._vox(I, bx, 2.4, bz, 0x334155, 2.8, 0.4, 2.8);
+            });
+            this._vox(I, 12.6, 1.5, -12.4, 0xa16207, 3, 3, 3);
+            addObs(14, -10, 0.5);
+            // hay bale
+            this._vox(I, 14, 1.2, 8, 0xe0b341, 4, 2.4, 2.8);
+            this._vox(I, 14, 1.2, 8, 0x92400e, 4.2, 0.3, 0.4);
+            addObs(14, 8, 0.4);
+            // training dummy
+            this._vox(I, -13, 3, 9, 0x7c4a26, 0.8, 6, 0.8);
+            this._vox(I, -13, 4.4, 9, 0x7c4a26, 4.2, 0.8, 0.8);
+            this._vox(I, -13, 4.2, 9, 0xe0b341, 2.4, 3, 1.6);
+            this._vox(I, -13, 6.6, 9, 0xd6b98c, 1.8, 1.8, 1.8);
+            addObs(-13, 9, 0.35);
+            // market stall
+            this._vox(I, 11, 1.4, -2, 0x7c4a26, 6, 1.6, 3);
+            this._vox(I, 8.4, 3.4, -3.2, 0x5c3a21, 0.6, 6.4, 0.6);
+            this._vox(I, 13.6, 3.4, -3.2, 0x5c3a21, 0.6, 6.4, 0.6);
+            for (let s = 0; s < 4; s++) this._vox(I, 9.2 + s * 1.5, 6.6, -2, s % 2 ? 0xf1e4c3 : 0xb91c1c, 1.5, 0.6, 4.4);
+            this._vox(I, 10, 2.5, -2, 0xdc2626, 1.0, 1.0, 1.0);
+            this._vox(I, 12, 2.5, -2, 0xfacc15, 1.0, 1.0, 1.0);
+            addObs(11, -2, 0.5);
+            // oak tree
+            this._vox(I, -15, 3, 2, 0x6b4226, 2.2, 6.0, 2.2);
+            this._vox(I, -15, 7.6, 2, 0x16a34a, 7.4, 3.2, 7.4);
+            this._vox(I, -15, 10.2, 2, 0x22c55e, 5.2, 2.6, 5.2);
+            addObs(-15, 2, 0.36);
+        } else if (id === 'celestial') {
+            this._vox(this._islandGroup, 0, -1.2, 0, 0xf8fafc, 42, 2.4, 42);
+            this._vox(this._islandGroup, 0, 0.1, 0, 0xfacc15, 36, 0.3, 36, { metalness: 0.7, roughness: 0.25 });
+            this._vox(this._islandGroup, 0, 0.2, 0, 0xf8fafc, 32, 0.3, 32);
+            this._vox(this._islandGroup, 0, -4.2, 0, 0xe2e8f0, 34, 3.6, 34);
+            [[-16, -15], [16, -15]].forEach(([px, pz], idx) => {
+                const pillar = new THREE.Group();
+                pillar.position.set(px * this.VOXEL, 0.6, pz * this.VOXEL);
+                this._vox(pillar, 0, 0, 0, 0xf8fafc, 3.2, 10, 3.2);
+                this._vox(pillar, 0, 5.6, 0, 0xfacc15, 4.0, 1.2, 4.0, { emissive: 0xf59e0b, emissiveIntensity: 0.4 });
+                this._vox(pillar, 0, -5.6, 0, 0xfacc15, 4.0, 1.2, 4.0);
+                this._islandGroup.add(pillar);
+                this._biomeProps.floatingPillars.push({ mesh: pillar, baseY: 0.65, phase: idx * 3.14 });
+                addObs(px, pz, 0.38);
+            });
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // CHARACTER RIG & CUSTOMIZATION
+    // -------------------------------------------------------------------------
+    _initRig() {
+        const root = new THREE.Group();
+        this._scene.add(root);
+
+        const body = new THREE.Group();
+        body.position.set(0, 0.62, 0);
+        root.add(body);
+
+        const torsoSlot = new THREE.Group();
+        body.add(torsoSlot);
+
+        const backSlot = new THREE.Group();
+        backSlot.position.set(0, 0.32, -0.32);
+        body.add(backSlot);
+
+        const sheathMount = new THREE.Group();
+        sheathMount.position.set(0, 0.42, -0.42);
+        body.add(sheathMount);
+
+        const head = new THREE.Group();
+        head.position.set(0, 0.72, 0);
+        body.add(head);
+
+        const skin = 0xf2c2a2;
+        const skinShade = 0xe5ae8c;
+        const cheekTint = 0xeaa994;
+        this._vox(head, 0, 4.0, 0, skin, 8.2, 7.6, 7.6);
+        this._vox(head, -4.3, 3.6, -0.2, skinShade, 0.65, 1.8, 1.4);
+        this._vox(head,  4.3, 3.6, -0.2, skinShade, 0.65, 1.8, 1.4);
+
+        const eyeL = new THREE.Group();
+        eyeL.position.set(-2.05 * this.VOXEL, 3.95 * this.VOXEL, 3.84 * this.VOXEL);        this._vox(eyeL, 0, 0, 0, 0x1e2430, 1.0, 1.25, 0.16, { roughness: 0.55 });
+        head.add(eyeL);
+
+        const eyeR = new THREE.Group();
+        eyeR.position.set(2.05 * this.VOXEL, 3.95 * this.VOXEL, 3.84 * this.VOXEL);
+        this._vox(eyeR, 0, 0, 0, 0x1e2430, 1.0, 1.25, 0.16, { roughness: 0.55 });
+        head.add(eyeR);
+
+        this._vox(head, -2.9, 2.85, 3.81, cheekTint, 0.95, 0.45, 0.08, { castShadow: false });
+        this._vox(head,  2.9, 2.85, 3.81, cheekTint, 0.95, 0.45, 0.08, { castShadow: false });
+        this._vox(head, 0, 3.15, 3.86, skinShade, 0.72, 0.62, 0.22, { castShadow: false });
+
+        const hairSlot = new THREE.Group();
+        head.add(hairSlot);
+        const hatSlot = new THREE.Group();
+        head.add(hatSlot);
+
+        const leftArm = new THREE.Group();
+        leftArm.position.set(-0.50, 0.54, 0);
+        body.add(leftArm);
+        const leftArmSlot = new THREE.Group();
+        leftArm.add(leftArmSlot);
+
+        const rightArm = new THREE.Group();
+        rightArm.position.set(0.50, 0.54, 0);
+        body.add(rightArm);
+        const rightArmSlot = new THREE.Group();
+        rightArm.add(rightArmSlot);
+
+        const rightHandMount = new THREE.Group();
+        rightHandMount.position.set(0.02, -0.46, 0.16);
+        rightArm.add(rightHandMount);
+
+        const leftHandMount = new THREE.Group();
+        leftHandMount.position.set(-0.02, -0.46, 0.16);
+        leftArm.add(leftHandMount);
+
+        const leftLeg = new THREE.Group();
+        leftLeg.position.set(-0.18, 0.58, 0);
+        root.add(leftLeg);
+        const leftLegSlot = new THREE.Group();
+        leftLeg.add(leftLegSlot);
+
+        const rightLeg = new THREE.Group();
+        rightLeg.position.set(0.18, 0.58, 0);
+        root.add(rightLeg);
+        const rightLegSlot = new THREE.Group();
+        rightLeg.add(rightLegSlot);
+
+        this._rig = {
+            root, body, torsoSlot, backSlot, sheathMount,
+            head, eyeL, eyeR, hairSlot, hatSlot,
+            leftArm, leftArmSlot, rightArm, rightArmSlot,
+            rightHandMount, leftHandMount,
+            leftLeg, leftLegSlot, rightLeg, rightLegSlot,
+            weaponGroup: null, nockedArrow: null,
+            godWings: [], godHalo: null, capeMesh: null, grimoireMesh: null
+        };
+
+        this._rebuildHairAndFace();
+        this._rebuildOutfit();
+        this._rebuildBackSlot();
+        this._rebuildWeapon();
+    }
+
+    _rebuildHairAndFace() {
+        const { hairSlot } = this._rig;
+        this._disposeGroup(hairSlot);
+        const { hairStyle, hairColor, facialHair } = this._state.appearance;
+        const col = new THREE.Color(hairColor).getHex();
+        const dark = this._shadeHex(hairColor, 0.78);
+
+        this._vox(hairSlot, -2.05, 5.05, 3.84, dark, 1.25, 0.34, 0.14, { castShadow: false });
+        this._vox(hairSlot,  2.05, 5.05, 3.84, dark, 1.25, 0.34, 0.14, { castShadow: false });
+
+        if (hairStyle === 'medium') {
+            this._vox(hairSlot, 0, 8.1, -0.2, col, 8.8, 1.6, 8.4);
+            this._vox(hairSlot, -1.8, 7.55, 3.9, col, 5.2, 1.55, 1.0);
+            this._vox(hairSlot,  2.7, 7.45, 3.9, dark, 3.4, 1.45, 1.0);
+            this._vox(hairSlot, -4.4, 4.5, -0.6, col, 1.2, 6.6, 7.4);
+            this._vox(hairSlot,  4.4, 4.5, -0.6, col, 1.2, 6.6, 7.4);
+            this._vox(hairSlot, 0, 4.0, -4.2, dark, 8.8, 7.6, 1.4);
+        } else if (hairStyle === 'short') {
+            this._vox(hairSlot, 0, 8.1, 0, col, 8.6, 1.5, 8.2);
+            this._vox(hairSlot, -1.2, 7.9, 3.8, col, 5.5, 1.2, 1.2);
+            this._vox(hairSlot, -4.3, 6.2, -0.5, dark, 0.9, 3.2, 7.2);
+            this._vox(hairSlot,  4.3, 6.2, -0.5, dark, 0.9, 3.2, 7.2);
+            this._vox(hairSlot, 0, 5.4, -4.1, dark, 8.6, 4.8, 1.0);
+        } else if (hairStyle === 'long') {
+            this._vox(hairSlot, 0, 8.1, -0.3, col, 9.0, 1.8, 8.6);
+            this._vox(hairSlot, -4.5, 3.0, -0.5, col, 1.3, 9.8, 7.8);
+            this._vox(hairSlot,  4.5, 3.0, -0.5, col, 1.3, 9.8, 7.8);
+            this._vox(hairSlot, 0, 2.5, -4.3, dark, 9.0, 10.8, 1.6);
+        } else if (hairStyle === 'spiky') {
+            this._vox(hairSlot, 0, 8.0, 0, col, 8.6, 1.6, 8.2);
+            [[-2.5, 9.4, 1.5], [0, 9.8, 2.2], [2.6, 9.4, 1.0], [-1.5, 9.6, -1.5], [1.8, 9.5, -1.8]].forEach(([sx, sy, sz]) => {
+                this._vox(hairSlot, sx, sy, sz, col, 1.8, 2.2, 1.8);
+            });
+            this._vox(hairSlot, 0, 5.4, -4.1, dark, 8.6, 4.6, 1.0);
+        }
+
+        const mouthCol = 0xc58572;
+        if (facialHair === 'goatee') {
+            this._vox(hairSlot, 0, 2.38, 3.87, dark, 3.0, 0.46, 0.22, { castShadow: false });
+            this._vox(hairSlot, 0, 1.75, 3.84, mouthCol, 1.65, 0.34, 0.12, { castShadow: false });
+            this._vox(hairSlot, 0, 0.92, 3.86, dark, 2.2, 0.72, 0.22, { castShadow: false });
+        } else if (facialHair === 'beard') {
+            this._vox(hairSlot, 0, 2.38, 3.88, dark, 3.2, 0.46, 0.24, { castShadow: false });
+            this._vox(hairSlot, 0, 0.85, 3.86, dark, 7.2, 1.05, 0.26, { castShadow: false });
+            this._vox(hairSlot, -2.55, 1.85, 3.85, dark, 2.2, 1.15, 0.24, { castShadow: false });
+            this._vox(hairSlot,  2.55, 1.85, 3.85, dark, 2.2, 1.15, 0.24, { castShadow: false });
+            this._vox(hairSlot, 0, 0.25, 3.45, dark, 7.4, 0.7, 1.3, { castShadow: false });
+            this._vox(hairSlot, -4.08, 2.1, 1.85, dark, 0.45, 2.4, 3.6, { castShadow: false });
+            this._vox(hairSlot,  4.08, 2.1, 1.85, dark, 0.45, 2.4, 3.6, { castShadow: false });
+            this._vox(hairSlot, 0, 1.72, 3.87, mouthCol, 1.65, 0.34, 0.14, { castShadow: false });
+        } else {
+            this._vox(hairSlot, 0, 1.85, 3.84, mouthCol, 1.7, 0.34, 0.12, { castShadow: false });
+        }
+    }
+
+    _rebuildOutfit() {
+        const r = this._rig;
+        this._disposeGroup(r.torsoSlot);
+        this._disposeGroup(r.hatSlot);
+        this._disposeGroup(r.leftArmSlot);
+        this._disposeGroup(r.rightArmSlot);
+        this._disposeGroup(r.leftLegSlot);
+        this._disposeGroup(r.rightLegSlot);
+        r.godWings = [];
+        r.godHalo = null;
+
+        const outfit = this._getEffectiveOutfit();
+        const app = this._state.appearance;
+        const skin = 0xf2c2a2;
+
+        let topCol = new THREE.Color(app.topColor).getHex();
+        let sleeveCol = topCol;
+        let pantsCol = new THREE.Color(app.pantsColor).getHex();
+        let shoeCol = new THREE.Color(app.shoesColor).getHex();
+        let metal = 0.08;
+
+        if (outfit === 'peasant') {
+            topCol = 0xcbb593; sleeveCol = 0xbaa380; pantsCol = 0x5c4033; shoeCol = 0x3e2723;
+        } else if (outfit === 'wizard') {
+            topCol = 0x312e81; sleeveCol = 0x3730a3; pantsCol = 0x1e1b4b; shoeCol = 0x1e1b4b;
+        } else if (outfit === 'knight') {
+            topCol = 0x94a3b8; sleeveCol = 0x64748b; pantsCol = 0x475569; shoeCol = 0x334155; metal = 0.72;
+        } else if (outfit === 'king') {
+            topCol = 0x991b1b; sleeveCol = 0x7f1d1d; pantsCol = 0x1e1b4b; shoeCol = 0x451a03;
+        } else if (outfit === 'god') {
+            topCol = 0xf8fafc; sleeveCol = 0xf1f5f9; pantsCol = 0xf8fafc; shoeCol = 0xfacc15;
+        }
+
+        this._vox(r.torsoSlot, 0, 3.6, 0, topCol, 7.2, 7.4, 4.4, { metalness: metal });
+
+        if (outfit === 'normal') {
+            if (app.topStyle === 'hoodie') {
+                const darker = this._shadeHex(app.topColor, 0.85);
+                this._vox(r.torsoSlot, 0, 6.8, -2.6, darker, 6.6, 2.0, 1.8);
+                this._vox(r.torsoSlot, -1.1, 5.2, 2.35, 0xf8fafc, 0.45, 2.4, 0.3);
+                this._vox(r.torsoSlot,  1.1, 5.2, 2.35, 0xf8fafc, 0.45, 2.4, 0.3);
+                this._vox(r.torsoSlot, 0, 1.8, 2.35, darker, 4.8, 2.2, 0.45);
+            } else if (app.topStyle === 'jacket') {
+                this._vox(r.torsoSlot, 0, 3.6, 2.25, 0xf8fafc, 2.2, 7.2, 0.3);
+            } else if (app.topStyle === 'tunic') {
+                this._vox(r.torsoSlot, 0, 1.0, 0, 0x451a03, 7.6, 1.1, 4.8);
+                this._vox(r.torsoSlot, 0, 1.0, 2.45, 0xfacc15, 1.4, 1.1, 0.3);
+            }
+        } else if (outfit === 'peasant') {
+            this._vox(r.torsoSlot, 0, 1.1, 0, 0xa16207, 7.6, 0.9, 4.8);
+            this._vox(r.torsoSlot, 1.8, 4.2, 2.3, 0x92400e, 1.8, 1.6, 0.25);
+            this._vox(r.hatSlot, 0, 8.7, 0, 0xeab308, 12.2, 0.8, 12.2);
+            this._vox(r.hatSlot, 0, 10.2, 0, 0xca8a04, 7.6, 2.6, 7.6);
+            this._vox(r.hatSlot, 0, 9.2, 0, 0x991b1b, 7.9, 0.7, 7.9);
+        } else if (outfit === 'wizard') {
+            this._vox(r.torsoSlot, 0, 3.6, 2.3, 0xfacc15, 1.2, 7.4, 0.3, { emissive: 0xf59e0b, emissiveIntensity: 0.3 });
+            this._vox(r.torsoSlot, 0, 1.1, 0, 0xfacc15, 7.6, 1.0, 4.8);
+            this._vox(r.hatSlot, 0, 8.7, 0, 0x312e81, 12.6, 0.8, 12.6);
+            this._vox(r.hatSlot, 0, 10.4, 0, 0x312e81, 7.6, 2.8, 7.6);
+            this._vox(r.hatSlot, 0, 9.3, 0, 0xfacc15, 7.9, 0.8, 7.9);
+            this._vox(r.hatSlot, 0, 12.6, -0.5, 0x3730a3, 5.2, 2.6, 5.2);
+            this._vox(r.hatSlot, 0, 14.8, -1.2, 0x4338ca, 2.8, 2.6, 2.8);
+        } else if (outfit === 'knight') {
+            this._vox(r.torsoSlot, 0, 4.2, 2.35, 0xcbd5e1, 5.2, 4.6, 0.5, { metalness: 0.85, roughness: 0.25 });
+            this._vox(r.torsoSlot, 0, 4.4, 2.65, 0x3b82f6, 1.2, 2.8, 0.25);
+            this._vox(r.torsoSlot, 0, 4.4, 2.65, 0x3b82f6, 2.8, 1.0, 0.25);
+            this._vox(r.hatSlot, 0, 8.6, 0, 0x94a3b8, 9.2, 2.4, 9.0, { metalness: 0.8 });
+            this._vox(r.hatSlot, 0, 6.2, 4.1, 0x64748b, 8.8, 2.2, 0.8, { metalness: 0.8 });
+            this._vox(r.hatSlot, 0, 10.4, -0.4, 0xef4444, 1.4, 2.2, 7.2);
+        } else if (outfit === 'king') {
+            this._vox(r.torsoSlot, 0, 3.6, 2.3, 0xfacc15, 1.4, 7.4, 0.35, { metalness: 0.7 });
+            this._vox(r.torsoSlot, 0, 7.1, 0, 0xf8fafc, 8.0, 1.3, 5.2);
+            this._vox(r.torsoSlot, 0, 3.2, -2.6, 0x7f1d1d, 7.4, 7.8, 0.7);
+            this._vox(r.hatSlot, 0, 9.0, 0, 0xfacc15, 8.6, 1.8, 8.6, { metalness: 0.8, roughness: 0.2 });
+            [[-3.2, 4.1], [0, 4.1], [3.2, 4.1], [-3.2, -4.1], [3.2, -4.1]].forEach(([cx, cz]) => {
+                this._vox(r.hatSlot, cx, 10.4, cz, 0xfacc15, 1.4, 1.4, 1.0, { metalness: 0.8 });
+            });
+            this._vox(r.hatSlot, 0, 9.1, 4.4, 0xef4444, 1.2, 1.2, 0.4, { emissive: 0xef4444, emissiveIntensity: 0.5 });
+        } else if (outfit === 'god') {
+            this._vox(r.torsoSlot, 0, 3.6, 2.3, 0xfacc15, 1.8, 7.4, 0.35, { emissive: 0xf59e0b, emissiveIntensity: 0.45 });
+            const halo = new THREE.Group();
+            halo.position.set(0, 11.4 * this.VOXEL, 0);
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                this._vox(halo, Math.cos(a) * 3.6, 0, Math.sin(a) * 3.6, 0xfef08a, 1.4, 0.65, 1.4, { emissive: 0xfacc15, emissiveIntensity: 1.2, castShadow: false });
+            }
+            r.hatSlot.add(halo);
+            r.godHalo = halo;
+            [-1, 1].forEach(dir => {
+                const wing = new THREE.Group();
+                wing.position.set(dir * 2.2 * this.VOXEL, 5.2 * this.VOXEL, -2.8 * this.VOXEL);
+                this._vox(wing, dir * 3.2, 1.4, -0.6, 0xffffff, 6.2, 2.6, 0.9, { emissive: 0xfef08a, emissiveIntensity: 0.25 });
+                this._vox(wing, dir * 5.8, 0.2, -1.0, 0xf8fafc, 4.8, 3.2, 0.8, { emissive: 0xfef08a, emissiveIntensity: 0.2 });
+                this._vox(wing, dir * 3.8, -1.8, -0.8, 0xe2e8f0, 4.2, 2.4, 0.7);
+                r.torsoSlot.add(wing);
+                r.godWings.push({ grp: wing, dir });
+            });
+        }
+
+        [r.leftArmSlot, r.rightArmSlot].forEach(slot => {
+            if (outfit === 'normal' && app.topStyle === 'tshirt') {
+                this._vox(slot, 0, -1.2, 0, sleeveCol, 2.6, 2.8, 2.8);
+                this._vox(slot, 0, -3.7, 0, skin, 2.3, 2.8, 2.5);
+            } else {
+                this._vox(slot, 0, -2.0, 0, sleeveCol, 2.6, 4.4, 2.8, { metalness: metal });
+                this._vox(slot, 0, -4.6, 0, skin, 2.2, 1.4, 2.4);
+            }
+            if (outfit === 'knight') {
+                this._vox(slot, 0, 0.2, 0, 0xcbd5e1, 3.2, 2.2, 3.4, { metalness: 0.8 });
+            }
+        });
+
+        [r.leftLegSlot, r.rightLegSlot].forEach(slot => {
+            this._vox(slot, 0, -2.2, 0, pantsCol, 3.0, 4.4, 3.2, { metalness: metal * 0.5 });
+            this._vox(slot, 0, -5.0, 0.45, shoeCol, 3.1, 1.6, 4.1);
+            this._vox(slot, 0, -5.9, 0.45, 0xcbd5e1, 3.15, 0.45, 4.15);
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // BACK-SLOT GEAR (QUIVER, FLOATING GRIMOIRE, ARCANE GLOW CAPE)
+    // -------------------------------------------------------------------------
+    _rebuildBackSlot() {
+        const { backSlot } = this._rig;
+        this._disposeGroup(backSlot);
+        this._rig.capeMesh = null;
+        this._rig.grimoireMesh = null;
+        const id = this._getEffectiveBackSlot();
+
+        if (id === 'quiver') {
+            const q = new THREE.Group();
+            q.rotation.z = -0.35;
+            this._vox(q, 0, 0, 0, 0x7c4a26, 2.2, 5.2, 2.0);
+            this._vox(q, 0, 2.4, 0, 0x451a03, 2.4, 0.6, 2.2);
+            [-0.5, 0.1, 0.6].forEach(ax => {
+                this._vox(q, ax, 3.6, 0, 0xd97706, 0.35, 2.2, 0.35);
+                this._vox(q, ax, 4.6, 0, 0xef4444, 0.7, 0.7, 0.35);
+            });
+            backSlot.add(q);
+        } else if (id === 'grimoire') {
+            const book = new THREE.Group();
+            book.position.set(0.55, 0.55, -0.15);
+            this._vox(book, -1.1, 0, 0, 0x4c1d95, 2.0, 0.35, 2.8);
+            this._vox(book,  1.1, 0, 0, 0x4c1d95, 2.0, 0.35, 2.8);
+            this._vox(book, -1.0, 0.25, 0, 0xfef3c7, 1.8, 0.25, 2.4, { emissive: 0xa855f7, emissiveIntensity: 0.45 });
+            this._vox(book,  1.0, 0.25, 0, 0xfef3c7, 1.8, 0.25, 2.4, { emissive: 0x38bdf8, emissiveIntensity: 0.45 });
+            backSlot.add(book);
+            this._rig.grimoireMesh = book;
+        } else if (id === 'cape') {
+            const cape = new THREE.Group();
+            cape.position.set(0, 0.28, 0);
+            this._vox(cape, 0, -3.8, -0.4, 0x312e81, 6.8, 7.6, 0.5);
+            this._vox(cape, 0, -7.6, -0.45, 0x38bdf8, 6.8, 0.8, 0.55, { emissive: 0x38bdf8, emissiveIntensity: 1.0 });
+            this._vox(cape, -3.4, -3.8, -0.45, 0x8b5cf6, 0.55, 7.6, 0.55, { emissive: 0x8b5cf6, emissiveIntensity: 0.8 });
+            this._vox(cape,  3.4, -3.8, -0.45, 0x8b5cf6, 0.55, 7.6, 0.55, { emissive: 0x8b5cf6, emissiveIntensity: 0.8 });
+            backSlot.add(cape);
+            this._rig.capeMesh = cape;
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5-TIER UPGRADABLE WEAPONS + MASTER SWORD (OoT) + STAFF FORGE
+    // -------------------------------------------------------------------------
+    _rebuildWeapon() {
+        this._disposeGroup(this._rig.rightHandMount);
+        this._disposeGroup(this._rig.leftHandMount);
+        this._disposeGroup(this._rig.sheathMount);
+        this._rig.nockedArrow = null;
+
+        const { type, tier } = this._getEffectiveWeapon();
+        if (type === 'unarmed') {
+            this._rig.weaponGroup = null;
+            return;
+        }
+
+        const wGrp = new THREE.Group();
+
+        if (type === 'sword') {
+            if (tier === 5) {
+                this._vox(wGrp, 0, -1.8, 0, 0x6366f1, 1.3, 1.1, 1.3, { metalness: 0.7 });
+                this._vox(wGrp, 0, -0.2, 0, 0x15803d, 0.9, 2.6, 0.9);
+                this._vox(wGrp, 0, 1.4, 0, 0x4f46e5, 5.2, 1.1, 1.3, { metalness: 0.65, emissive: 0x312e81, emissiveIntensity: 0.35 });
+                this._vox(wGrp, -2.9, 2.1, 0, 0x6366f1, 1.3, 1.4, 1.1, { metalness: 0.7 });
+                this._vox(wGrp,  2.9, 2.1, 0, 0x6366f1, 1.3, 1.4, 1.1, { metalness: 0.7 });
+                this._vox(wGrp, 0, 1.4,  0.75, 0xfacc15, 1.0, 1.0, 0.35, { emissive: 0xfacc15, emissiveIntensity: 1.0 });
+                this._vox(wGrp, 0, 1.4, -0.75, 0xfacc15, 1.0, 1.0, 0.35, { emissive: 0xfacc15, emissiveIntensity: 1.0 });
+                this._vox(wGrp, 0, 6.2, 0, 0xe0f2fe, 1.7, 8.8, 0.55, { metalness: 0.85, roughness: 0.15, emissive: 0x38bdf8, emissiveIntensity: 0.35 });
+                this._vox(wGrp, 0, 11.2, 0, 0xf0f9ff, 1.1, 1.8, 0.45, { metalness: 0.9, emissive: 0x7dd3fc, emissiveIntensity: 0.55 });
+                this._vox(wGrp, 0, 2.6,  0.35, 0xfacc15, 0.8, 0.8, 0.2, { emissive: 0xfacc15, emissiveIntensity: 0.9 });
+                this._vox(wGrp, 0, 2.6, -0.35, 0xfacc15, 0.8, 0.8, 0.2, { emissive: 0xfacc15, emissiveIntensity: 0.9 });
+            } else {
+                const bladeCols = [0, 0x92400e, 0x94a3b8, 0xe2e8f0, 0x1e1b4b];
+                const guardCols = [0, 0x78350f, 0x64748b, 0xfacc15, 0xa855f7];
+                const len = 6.2 + tier * 0.8;
+                this._vox(wGrp, 0, -1.6, 0, guardCols[tier], 1.15, 0.9, 1.15, { metalness: tier > 1 ? 0.6 : 0.1 });
+                this._vox(wGrp, 0, -0.2, 0, 0x451a03, 0.85, 2.4, 0.85);
+                this._vox(wGrp, 0, 1.2, 0, guardCols[tier], 3.2 + tier * 0.4, 0.9, 1.1, { metalness: tier > 1 ? 0.6 : 0.1 });
+                this._vox(wGrp, 0, 1.6 + len / 2, 0, bladeCols[tier], 1.2 + tier * 0.1, len, 0.5, {
+                    metalness: tier > 1 ? 0.75 : 0.05,
+                    emissive: tier === 4 ? 0x7e22ce : 0x000000,
+                    emissiveIntensity: tier === 4 ? 0.6 : 0
+                });
+                this._vox(wGrp, 0, 2.0 + len, 0, bladeCols[tier], 0.8, 1.2, 0.42, { metalness: tier > 1 ? 0.75 : 0.05 });
+            }
+        } else if (type === 'bow') {
+            const bowCols = [0, 0x854d0e, 0x9a3412, 0xd4d4d8, 0x4c1d95, 0xfef08a];
+            const glow = tier >= 4;
+            const col = bowCols[tier];
+            this._vox(wGrp, 0, 0, 0.2, col, 0.85, 3.2, 0.85, { emissive: glow ? col : 0, emissiveIntensity: glow ? 0.6 : 0 });
+            this._vox(wGrp, 0, 2.4, -0.35, col, 0.8, 2.4, 0.8, { emissive: glow ? col : 0, emissiveIntensity: glow ? 0.6 : 0 });
+            this._vox(wGrp, 0, -2.4, -0.35, col, 0.8, 2.4, 0.8, { emissive: glow ? col : 0, emissiveIntensity: glow ? 0.6 : 0 });
+            this._vox(wGrp, 0, 4.0, -1.1, col, 0.75, 1.8, 0.75, { emissive: tier === 5 ? 0x38bdf8 : 0, emissiveIntensity: tier === 5 ? 0.9 : 0 });
+            this._vox(wGrp, 0, -4.0, -1.1, col, 0.75, 1.8, 0.75, { emissive: tier === 5 ? 0x38bdf8 : 0, emissiveIntensity: tier === 5 ? 0.9 : 0 });
+            this._vox(wGrp, 0, 0, -1.45, tier === 5 ? 0x38bdf8 : 0xf1f5f9, 0.22, 8.4, 0.22, { emissive: tier === 5 ? 0x38bdf8 : 0, emissiveIntensity: tier === 5 ? 1.0 : 0 });
+            const arrow = new THREE.Group();
+            const isStar = tier === 5;
+            this._vox(arrow, 0, 0, 0.8, isStar ? 0x38bdf8 : 0x92400e, 0.32, 0.32, 4.8, { emissive: isStar ? 0x38bdf8 : 0, emissiveIntensity: isStar ? 1.0 : 0, castShadow: false });
+            this._vox(arrow, 0, 0, 3.3, isStar ? 0xfef08a : 0xe2e8f0, 0.65, 0.65, 0.9, { emissive: isStar ? 0xfacc15 : 0, emissiveIntensity: isStar ? 1.0 : 0, castShadow: false });
+            this._vox(arrow, 0, 0, -1.4, isStar ? 0xa855f7 : 0xef4444, 0.95, 0.25, 1.0, { castShadow: false });
+            arrow.visible = false;
+            wGrp.add(arrow);
+            this._rig.nockedArrow = arrow;
+        } else if (type === 'staff') {
+            const bodyCfg = AVATAR_CATALOG.staffBodies.find(b => b.id === this._state.staffOptions.body) || AVATAR_CATALOG.staffBodies[0];
+            const stoneCfg = AVATAR_CATALOG.staffStones.find(s => s.id === this._state.staffOptions.stone) || AVATAR_CATALOG.staffStones[0];
+            this._vox(wGrp, 0, 1.0, 0, bodyCfg.color, 0.95, 11.2, 0.95, { metalness: bodyCfg.id === 'gold' ? 0.75 : 0.2 });
+            this._vox(wGrp, 0, 6.7, 0, bodyCfg.accent, 1.7 + tier * 0.2, 1.0, 1.7 + tier * 0.2);
+            const cSize = 1.4 + tier * 0.22;
+            this._vox(wGrp, 0, 8.3, 0, stoneCfg.color, cSize, cSize * 1.35, cSize, { emissive: stoneCfg.color, emissiveIntensity: 0.75 + tier * 0.15 });
+            if (tier >= 3) {
+                this._vox(wGrp, -1.8, 8.3, 0, bodyCfg.accent, 0.55, 2.4, 0.55);
+                this._vox(wGrp,  1.8, 8.3, 0, bodyCfg.accent, 0.55, 2.4, 0.55);
+            }
+            if (tier === 5) {
+                for (let i = 0; i < 6; i++) {
+                    const a = (i / 6) * Math.PI * 2;
+                    this._vox(wGrp, Math.cos(a) * 2.4, 8.3 + Math.sin(a) * 2.4, 0, 0xfacc15, 0.55, 0.55, 0.55, { emissive: 0xfacc15, emissiveIntensity: 1.0 });
+                }
+            }
+        } else if (type === 'axe') {
+            const haftCols = [0, 0x7c4a26, 0x5c3a21, 0x452814, 0x1e1b2e, 0x312e81];
+            const collarCols = [0, 0x64748b, 0x94a3b8, 0xfacc15, 0xa855f7, 0xfacc15];
+            const bodyCols = [0, 0x64748b, 0x7c8aa0, 0x94a3b8, 0x312e81, 0x1d4ed8];
+            const edgeCols = [0, 0xcbd5e1, 0xe2e8f0, 0xf8fafc, 0xc084fc, 0x7dd3fc];
+            const isEmissive = tier >= 4;
+            const emCol = tier === 5 ? 0x38bdf8 : (tier === 4 ? 0xa855f7 : 0x000000);
+
+            this._vox(wGrp, 0, -2.1, 0, collarCols[tier], 1.35, 1.0, 1.35, { metalness: 0.7 });
+            this._vox(wGrp, 0, -0.3, 0, 0x3f2412, 1.05, 2.6, 1.05);
+            this._vox(wGrp, 0, 3.6, 0, haftCols[tier], 0.9, 6.4, 0.9, { metalness: tier >= 4 ? 0.45 : 0.1 });
+            this._vox(wGrp, 0, 6.4, 0, collarCols[tier], 1.45, 2.4, 1.55, { metalness: 0.75 });
+            this._vox(wGrp, 0, 8.2, 0, edgeCols[tier], 0.85, 1.6, 0.85, { metalness: 0.8, emissive: emCol, emissiveIntensity: isEmissive ? 0.6 : 0 });
+
+            const bH = 2.4 + tier * 0.45;
+            this._vox(wGrp, 0, 6.4, 1.3, bodyCols[tier], 0.85, bH * 0.65, 1.6, { metalness: 0.75 });
+            this._vox(wGrp, 0, 6.4, 2.35, bodyCols[tier], 0.65, bH, 1.25, { metalness: 0.8 });
+            this._vox(wGrp, 0, 6.4, 3.1, edgeCols[tier], 0.4, bH + 0.75, 0.75, { metalness: 0.9, roughness: 0.18, emissive: emCol, emissiveIntensity: isEmissive ? 0.9 : 0 });
+            this._vox(wGrp, 0, 6.4 - bH * 0.55, 2.55, edgeCols[tier], 0.45, 0.95, 1.1, { metalness: 0.85, emissive: emCol, emissiveIntensity: isEmissive ? 0.8 : 0 });
+            if (tier >= 3) {
+                this._vox(wGrp, 0, 6.4 + bH * 0.55, 2.55, edgeCols[tier], 0.45, 0.95, 1.1, { metalness: 0.85, emissive: emCol, emissiveIntensity: isEmissive ? 0.8 : 0 });
+            }
+            if (tier === 2 || tier === 3) {
+                this._vox(wGrp, 0, 6.5, -1.35, collarCols[tier], 0.7, 1.1, 1.4, { metalness: 0.8 });
+                this._vox(wGrp, 0, 6.6, -2.25, edgeCols[tier], 0.45, 0.65, 1.0, { metalness: 0.85 });
+            } else if (tier >= 4) {
+                this._vox(wGrp, 0, 6.4, -1.3, bodyCols[tier], 0.85, bH * 0.65, 1.6, { metalness: 0.75 });
+                this._vox(wGrp, 0, 6.4, -2.35, bodyCols[tier], 0.65, bH, 1.25, { metalness: 0.8 });
+                this._vox(wGrp, 0, 6.4, -3.1, edgeCols[tier], 0.4, bH + 0.75, 0.75, { metalness: 0.9, roughness: 0.18, emissive: emCol, emissiveIntensity: 0.9 });
+                this._vox(wGrp, 0, 6.4 - bH * 0.55, -2.55, edgeCols[tier], 0.45, 0.95, 1.1, { metalness: 0.85, emissive: emCol, emissiveIntensity: 0.8 });
+                this._vox(wGrp, 0, 6.4 + bH * 0.55, -2.55, edgeCols[tier], 0.45, 0.95, 1.1, { metalness: 0.85, emissive: emCol, emissiveIntensity: 0.8 });
+                const runeCol = tier === 5 ? 0xfacc15 : 0xd8b4fe;
+                this._vox(wGrp,  0.52, 6.4,  2.1, runeCol, 0.25, 1.4, 0.75, { emissive: runeCol, emissiveIntensity: 1.2, castShadow: false });
+                this._vox(wGrp, -0.52, 6.4,  2.1, runeCol, 0.25, 1.4, 0.75, { emissive: runeCol, emissiveIntensity: 1.2, castShadow: false });
+                this._vox(wGrp,  0.52, 6.4, -2.1, runeCol, 0.25, 1.4, 0.75, { emissive: runeCol, emissiveIntensity: 1.2, castShadow: false });
+                this._vox(wGrp, -0.52, 6.4, -2.1, runeCol, 0.25, 1.4, 0.75, { emissive: runeCol, emissiveIntensity: 1.2, castShadow: false });
+            }
+        }
+
+        this._rig.weaponGroup = wGrp;
+        this._updateWeaponMountAttachment();
+    }
+
+    _updateWeaponMountAttachment() {
+        const wGrp = this._rig.weaponGroup;
+        if (!wGrp) return;
+        if (wGrp.parent) wGrp.parent.remove(wGrp);
+
+        const type = this._getEffectiveWeapon().type;
+        const isAttacking = this._anim.oneShot && this._anim.oneShotType === 'attack';
+        const isSittingOrMed = (this._anim.mode === 'rest' || this._anim.mode === 'focus');
+        const shouldSheath = !isAttacking && (this._state.autoSheath || isSittingOrMed);
+
+        if (shouldSheath) {
+            wGrp.rotation.order = 'XYZ';
+            const hasBackGear = this._getEffectiveBackSlot() !== 'none';
+            this._rig.sheathMount.position.set(0, 0.36, hasBackGear ? -0.49 : -0.41);
+            if (type === 'sword') {
+                wGrp.position.set(0.32, 0.42, 0);
+                wGrp.rotation.set(0, 0, Math.PI - 0.62);
+            } else if (type === 'axe') {
+                wGrp.position.set(0.25, 0.32, 0);
+                wGrp.rotation.set(0, Math.PI * 0.5, Math.PI - 0.58);
+            } else if (type === 'bow') {
+                wGrp.position.set(0, 0.05, -0.04);
+                wGrp.rotation.set(0, Math.PI * 0.5, -0.58);
+            } else if (type === 'staff') {
+                wGrp.position.set(0.05, -0.1, 0);
+                wGrp.rotation.set(0, 0, -0.55);
+            }
+            this._rig.sheathMount.add(wGrp);
+        } else {
+            wGrp.rotation.order = 'XYZ';
+            if (type === 'bow') {
+                wGrp.position.set(-0.04, 0, 0.14);
+                wGrp.rotation.set(0.18, 0.15, 0);
+                this._rig.leftHandMount.add(wGrp);
+            } else if (type === 'staff') {
+                wGrp.position.set(0.04, 0.04, 0.12);
+                wGrp.rotation.set(0.52, 0, -0.06);
+                this._rig.rightHandMount.add(wGrp);
+            } else if (type === 'sword') {
+                wGrp.position.set(0.02, 0.0, 0.04);
+                wGrp.rotation.set(Math.PI * 0.36, Math.PI * 0.5, 0);
+                this._rig.rightHandMount.add(wGrp);
+            } else {
+                wGrp.position.set(0.02, 0.0, 0.04);
+                wGrp.rotation.set(Math.PI * 0.36, 0, -0.06);
+                this._rig.rightHandMount.add(wGrp);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // MULTI-PET VOXEL COMPANIONS (ALFIE, MILLIE & ARCANE WISP)
+    // -------------------------------------------------------------------------
+    _rebuildPets() {
+        this._disposeGroup(this._petGroup);
+        this._petRigs = [];
+        const activePets = this._getEffectivePets();
+        if (activePets.length === 0) return;
+
+        activePets.forEach((petId, idx) => {
+            const root = new THREE.Group();
+            this._petGroup.add(root);
+            const startAngle = (idx === 0 ? 0.85 : (idx === 1 ? 2.35 : 4.2));
+            const orbitRad = petId === 'wisp' ? 1.15 : (1.18 + (idx % 2) * 0.16);
+            root.position.set(Math.cos(startAngle) * orbitRad, 0, Math.sin(startAngle) * orbitRad);
+
+            if (petId === 'jack_russell') {
+                const blackCoat = 0x16181f;
+                const warmTan = 0x8f562b;
+                const darkMuzzle = 0x2a1d15;
+                const whiteCoat = 0xf8fafc;
+
+                const body = new THREE.Group();
+                body.position.set(0, 2.4 * this.VOXEL, 0);
+                root.add(body);
+
+                this._vox(body, 0, 0.25, -0.35, blackCoat, 2.85, 2.0, 4.1);
+                this._vox(body, 0, -0.45, 0.2, whiteCoat, 2.7, 1.05, 4.2);
+                this._vox(body, 0, 0.15, 1.95, whiteCoat, 2.65, 2.15, 1.25);
+                this._vox(body, -1.35, -0.45, 1.1, warmTan, 0.45, 0.7, 0.9);
+                this._vox(body,  1.35, -0.45, 1.1, warmTan, 0.45, 0.7, 0.9);
+                this._vox(body, -1.35, -0.4, -1.5, warmTan, 0.45, 0.7, 0.9);
+                this._vox(body,  1.35, -0.4, -1.5, warmTan, 0.45, 0.7, 0.9);
+
+                const head = new THREE.Group();
+                head.position.set(0, 1.55 * this.VOXEL, 2.4 * this.VOXEL);
+                body.add(head);
+                this._vox(head, 0, 0.45, 0, warmTan, 2.75, 2.25, 2.55);
+                this._vox(head, 0, 1.35, -0.2, blackCoat, 2.85, 0.95, 2.5);
+                this._vox(head, 0, 0.95, -1.1, blackCoat, 2.8, 1.5, 0.65);
+                this._vox(head, 0, 1.1, 1.28, whiteCoat, 0.55, 1.25, 0.25);
+                this._vox(head, 0, -0.05, 1.55, warmTan, 1.45, 1.1, 1.15);
+                this._vox(head, 0, 0.1, 2.05, darkMuzzle, 1.2, 0.85, 0.5);
+                this._vox(head, 0, 0.35, 2.35, 0x0f1117, 0.65, 0.5, 0.35);
+                this._vox(head, -0.78, 0.82, 1.32, 0x0f1117, 0.42, 0.42, 0.25);
+                this._vox(head,  0.78, 0.82, 1.32, 0x0f1117, 0.42, 0.42, 0.25);
+                this._vox(head, -1.45, 1.55, 0.25, blackCoat, 0.75, 1.15, 1.05);
+                this._vox(head,  1.45, 1.55, 0.25, blackCoat, 0.75, 1.15, 1.05);
+
+                const tail = new THREE.Group();
+                tail.position.set(0, 0.9 * this.VOXEL, -2.25 * this.VOXEL);
+                body.add(tail);
+                this._vox(tail, 0, 0.85, -0.25, whiteCoat, 0.75, 1.8, 0.75);
+                this._vox(tail, 0, 1.75,  0.25, whiteCoat, 0.7, 0.75, 1.05);
+                this._vox(tail, 0, 1.85,  0.7,  0x475569,  0.55, 0.55, 0.45);
+
+                const legs = [[-0.95, 1.5], [0.95, 1.5], [-0.95, -1.5], [0.95, -1.5]].map(([lx, lz]) => {
+                    const lg = new THREE.Group();
+                    lg.position.set(lx * this.VOXEL, -0.6 * this.VOXEL, lz * this.VOXEL);
+                    this._vox(lg, 0, -0.9, 0, whiteCoat, 0.85, 2.0, 0.85);
+                    body.add(lg);
+                    return lg;
+                });
+                this._petRigs.push({
+                    petId, type: 'dog', idx, root, body, head, tail, legs, ears: [],
+                    baseBodyY: body.position.y, angle: startAngle, rad: orbitRad,
+                    speed: 0.72, hopTimer: 0, idleTimer: 2.2, isPaused: false, dustTimer: 0
+                });
+
+            } else if (petId === 'springer') {
+                const blackCoat = 0x14161c;
+                const whiteCoat = 0xf8fafc;
+                const speckGray = 0x2d323e;
+
+                const body = new THREE.Group();
+                body.position.set(0, 2.8 * this.VOXEL, 0);
+                root.add(body);
+
+                this._vox(body, 0, 0, 0, whiteCoat, 3.1, 2.5, 5.2);
+                this._vox(body, 0, 0.95, -1.65, blackCoat, 2.5, 0.85, 1.85);
+                [[-1.55, 0.4, 0.6], [1.55, 0.3, -0.3], [-1.55, -0.2, -1.1], [1.55, 0.5, 1.1], [0.6, 1.28, 0.7], [-0.5, 1.28, -0.2]].forEach(([sx, sy, sz]) => {
+                    this._vox(body, sx, sy, sz, speckGray, 0.35, 0.45, 0.55);
+                });
+
+                const head = new THREE.Group();
+                head.position.set(0, 1.7 * this.VOXEL, 2.7 * this.VOXEL);
+                body.add(head);
+                this._vox(head, 0, 0.6, 0, blackCoat, 3.0, 2.7, 2.8);
+                this._vox(head, 0, 0.75, 1.4, whiteCoat, 0.52, 2.2, 0.25);
+                this._vox(head, 0, -0.1, 1.75, whiteCoat, 1.6, 1.25, 1.35);
+                this._vox(head, -0.5, 0.2, 2.25, blackCoat, 0.32, 0.32, 0.32);
+                this._vox(head,  0.45, 0.1, 2.15, blackCoat, 0.32, 0.32, 0.32);
+                this._vox(head, -0.2, -0.25, 2.35, blackCoat, 0.3, 0.28, 0.25);
+                this._vox(head, 0, 0.32, 2.48, 0x0b0d12, 0.7, 0.55, 0.4);
+                this._vox(head, -0.82, 0.88, 1.45, 0x0b0d12, 0.42, 0.42, 0.25);
+                this._vox(head,  0.82, 0.88, 1.45, 0x0b0d12, 0.42, 0.42, 0.25);
+
+                const earL = new THREE.Group(); earL.position.set(-1.6 * this.VOXEL, 1.2 * this.VOXEL, 0);
+                this._vox(earL, -0.25, -1.65, 0, blackCoat, 0.85, 3.4, 1.75);
+                const earR = new THREE.Group(); earR.position.set(1.6 * this.VOXEL, 1.2 * this.VOXEL, 0);
+                this._vox(earR,  0.25, -1.65, 0, blackCoat, 0.85, 3.4, 1.75);
+                head.add(earL, earR);
+
+                const tail = new THREE.Group();
+                tail.position.set(0, 0.8 * this.VOXEL, -2.6 * this.VOXEL);
+                body.add(tail);
+                this._vox(tail, 0, 0.4, -0.35, blackCoat, 0.75, 0.9, 0.75);
+                this._vox(tail, 0, 1.2, -0.45, whiteCoat, 0.75, 1.3, 0.75);
+
+                const legs = [[-1.05, 1.8], [1.05, 1.8], [-1.05, -1.8], [1.05, -1.8]].map(([lx, lz]) => {
+                    const lg = new THREE.Group();
+                    lg.position.set(lx * this.VOXEL, -0.8 * this.VOXEL, lz * this.VOXEL);
+                    this._vox(lg, 0, -1.0, 0, whiteCoat, 0.9, 2.3, 0.9);
+                    this._vox(lg, 0.15, -0.5,  0.42, blackCoat, 0.38, 0.4, 0.22);
+                    this._vox(lg, -0.2, -1.25, 0.42, blackCoat, 0.42, 0.4, 0.22);
+                    this._vox(lg, 0.1,  -1.85, 0.42, blackCoat, 0.45, 0.35, 0.22);
+                    body.add(lg);
+                    return lg;
+                });
+                this._petRigs.push({
+                    petId, type: 'dog', idx, root, body, head, tail, legs, ears: [earL, earR],
+                    baseBodyY: body.position.y, angle: startAngle, rad: orbitRad,
+                    speed: 0.56, hopTimer: 0, idleTimer: 3.4, isPaused: true, dustTimer: 0
+                });
+
+            } else if (petId === 'wisp') {
+                const coreGrp = new THREE.Group();
+                coreGrp.position.set(0, 1.45, 0);
+                root.add(coreGrp);
+                this._vox(coreGrp, 0, 0, 0, 0xc084fc, 2.0, 2.8, 2.0, { emissive: 0x9333ea, emissiveIntensity: 1.0, castShadow: false });
+                this._vox(coreGrp, 0, 0, 0, 0x38bdf8, 2.6, 1.2, 2.6, { emissive: 0x0ea5e9, emissiveIntensity: 0.9, castShadow: false });
+                this._vox(coreGrp, -0.5, 0.2, 1.35, 0xffffff, 0.35, 0.55, 0.2, { emissive: 0xffffff, emissiveIntensity: 1.2, castShadow: false });
+                this._vox(coreGrp,  0.5, 0.2, 1.35, 0xffffff, 0.35, 0.55, 0.2, { emissive: 0xffffff, emissiveIntensity: 1.2, castShadow: false });
+                coreGrp.add(new THREE.PointLight(0xa855f7, 1.0, 3.8));
+
+                const orbit = new THREE.Group();
+                coreGrp.add(orbit);
+                for (let i = 0; i < 3; i++) {
+                    const a = (i / 3) * Math.PI * 2;
+                    this._vox(orbit, Math.cos(a) * 2.8, Math.sin(a) * 0.8, Math.sin(a) * 2.8, 0x38bdf8, 0.6, 0.6, 0.6, { emissive: 0x38bdf8, emissiveIntensity: 1.2, castShadow: false });
+                }
+                this._petRigs.push({ petId, type: 'wisp', root, coreGrp, orbit, angle: startAngle, rad: orbitRad, speed: 0.85, hopTimer: 0 });
+            }
+        });
+    }
+
+    _moveDogSafely(pr, tx, tz, maxSpeed, dt, lookOverride = null) {
+        const dogRad = 0.28;
+        const islandLimit = 1.62;
+        let dx = tx - pr.root.position.x;
+        let dz = tz - pr.root.position.z;
+        const dist = Math.hypot(dx, dz);
+
+        let vx = 0, vz = 0;
+        if (dist > 0.03) {
+            const spd = Math.min(maxSpeed, dist * 4.5);
+            vx = (dx / dist) * spd;
+            vz = (dz / dist) * spd;
+        }
+
+        const blockers = [
+            ...this._obstacles,
+            { x: 0, z: 0, r: 0.56 }
+        ];
+        if (this._campfireGroup && this._campfireGroup.visible) {
+            blockers.push({ x: 0, z: 1.15, r: 0.46 });
+        }
+
+        for (const ob of blockers) {
+            const ox = pr.root.position.x - ob.x;
+            const oz = pr.root.position.z - ob.z;
+            const d = Math.hypot(ox, oz) || 0.001;
+            const safeDist = ob.r + dogRad + 0.18;
+            if (d < safeDist) {
+                const push = ((safeDist - d) / safeDist) * 2.6;
+                const nx = ox / d;
+                const nz = oz / d;
+                vx += (nx - nz * 0.45) * push;
+                vz += (nz + nx * 0.45) * push;
+            }
+        }
+
+        for (const other of this._petRigs) {
+            if (other === pr || other.type !== 'dog') continue;
+            const ox = pr.root.position.x - other.root.position.x;
+            const oz = pr.root.position.z - other.root.position.z;
+            const d = Math.hypot(ox, oz) || 0.001;
+            const minSep = 0.62;
+            if (d < minSep) {
+                const push = ((minSep - d) / minSep) * 2.8;
+                vx += (ox / d) * push;
+                vz += (oz / d) * push;
+            }
+        }
+
+        let nxPos = pr.root.position.x + vx * dt;
+        let nzPos = pr.root.position.z + vz * dt;
+
+        for (const ob of blockers) {
+            const ox = nxPos - ob.x;
+            const oz = nzPos - ob.z;
+            const d = Math.hypot(ox, oz) || 0.001;
+            const minD = ob.r + dogRad;
+            if (d < minD) {
+                nxPos = ob.x + (ox / d) * minD;
+                nzPos = ob.z + (oz / d) * minD;
+            }
+        }
+        for (const other of this._petRigs) {
+            if (other === pr || other.type !== 'dog') continue;
+            const ox = nxPos - other.root.position.x;
+            const oz = nzPos - other.root.position.z;
+            const d = Math.hypot(ox, oz) || 0.001;
+            const minSep = 0.54;
+            if (d < minSep) {
+                nxPos = other.root.position.x + (ox / d) * minSep;
+                nzPos = other.root.position.z + (oz / d) * minSep;
+            }
+        }
+
+        pr.root.position.x = Math.max(-islandLimit, Math.min(islandLimit, nxPos));
+        pr.root.position.z = Math.max(-islandLimit, Math.min(islandLimit, nzPos));
+
+        const moveMag = Math.hypot(vx, vz);
+        let targetYaw = lookOverride;
+        if (targetYaw === null && moveMag > 0.08) {
+            targetYaw = Math.atan2(vx, vz);
+        }
+        if (targetYaw !== null) {
+            let diff = ((targetYaw - pr.root.rotation.y + Math.PI) % (Math.PI * 2)) - Math.PI;
+            if (diff < -Math.PI) diff += Math.PI * 2;
+            pr.root.rotation.y += diff * Math.min(1, dt * 8.5);
+        }
+        return moveMag;
+    }
+
+    // -------------------------------------------------------------------------
+    // COMBAT VFX & PARTICLE SYSTEM
+    // -------------------------------------------------------------------------
+    _spawnBurst(origin, colors, count = 12, speed = 3.2, gravity = 6.0, confetti = false) {
+        for (let i = 0; i < count; i++) {
+            const col = colors[i % colors.length];
+            const mat = new THREE.MeshBasicMaterial({ color: col });
+            const mesh = new THREE.Mesh(this._boxGeo, mat);
+            const sc = confetti ? (0.07 + Math.random() * 0.06) : (0.05 + Math.random() * 0.05);
+            mesh.scale.set(sc, confetti ? sc * 0.45 : sc, sc);
+            mesh.position.copy(origin);
+            this._scene.add(mesh);
+            const ang = Math.random() * Math.PI * 2;
+            const spd = speed * (0.4 + Math.random() * 0.8);
+            this._particles.push({
+                mesh,
+                vel: new THREE.Vector3(Math.cos(ang) * spd * 0.6, (0.5 + Math.random() * 0.8) * spd, Math.sin(ang) * spd * 0.6),
+                gravity,
+                life: 0,
+                maxLife: confetti ? (1.2 + Math.random() * 0.6) : (0.45 + Math.random() * 0.35),
+                spin: confetti ? 6.0 : 2.0
+            });
+        }
+    }
+
+    _spawnArrow(tier) {
+        const grp = new THREE.Group();
+        const isStar = tier === 5;
+        this._vox(grp, 0, 0, 0, isStar ? 0x38bdf8 : 0x92400e, 0.35, 0.35, 5.2, { emissive: isStar ? 0x38bdf8 : 0, emissiveIntensity: isStar ? 1.2 : 0, castShadow: false });
+        this._vox(grp, 0, 0, 2.8, isStar ? 0xfef08a : 0xe2e8f0, 0.7, 0.7, 1.0, { emissive: isStar ? 0xfacc15 : 0, emissiveIntensity: isStar ? 1.2 : 0, castShadow: false });
+        this._vox(grp, 0, 0, -2.5, isStar ? 0xa855f7 : 0xef4444, 1.1, 0.25, 1.2, { castShadow: false });
+        grp.position.set(0, 1.22, 0.55);
+        this._scene.add(grp);
+        this._projectiles.push({ mesh: grp, vel: new THREE.Vector3(0, 1.2, 11.5), gravity: 5.5, life: 0, maxLife: 1.4, color: isStar ? 0x38bdf8 : 0xfacc15 });
+    }
+
+    _spawnMagicOrb(tier) {
+        const stoneCfg = AVATAR_CATALOG.staffStones.find(s => s.id === this._state.staffOptions.stone) || AVATAR_CATALOG.staffStones[0];
+        const grp = new THREE.Group();
+        this._vox(grp, 0, 0, 0, stoneCfg.color, 1.8 + tier * 0.2, 1.8 + tier * 0.2, 1.8 + tier * 0.2, { emissive: stoneCfg.color, emissiveIntensity: 1.4, castShadow: false });
+        grp.add(new THREE.PointLight(stoneCfg.color, 1.6, 4.5));
+        grp.position.set(0.35, 1.45, 0.65);
+        this._scene.add(grp);
+        this._projectiles.push({ mesh: grp, vel: new THREE.Vector3(0, 0.15, 8.8), gravity: 0, life: 0, maxLife: 1.4, color: stoneCfg.color, isMagic: true });
+    }
+
+    _spawnSlashArc(tier, isMaster) {
+        const geo = new THREE.TorusGeometry(0.95 + tier * 0.08, isMaster ? 0.1 : 0.06, 6, 18, Math.PI * 0.85);
+        const mat = new THREE.MeshBasicMaterial({ color: isMaster ? 0x38bdf8 : 0xe2e8f0, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(0, 1.15, 0.55);
+        mesh.rotation.set(Math.PI * 0.45, 0, -Math.PI * 0.42);
+        this._scene.add(mesh);
+        this._slashes.push({ mesh, life: 0, maxLife: isMaster ? 0.42 : 0.25, isMaster });
+    }
+
+    // -------------------------------------------------------------------------
+    // MAIN RENDER & ANIMATION LOOP (WIDGET MODE FPS CAP + TAB PAUSE)
+    // -------------------------------------------------------------------------
+    _loop() {
+        this._rafId = requestAnimationFrame(() => this._loop());
+        if (!this._mounted) return;
+
+        if (this._mode === 'widget' && document.hidden) {
+            this._clock.getDelta();
+            return;
+        }
+
+        const now = performance.now();
+        if (this._mode === 'widget' && (now - this._lastFrameTime) < 38) return;
+        this._lastFrameTime = now;
+
+        this._fpsFrames++;
+        if (now - this._fpsLastCheck >= 500) {
+            this.currentFPS = Math.round((this._fpsFrames * 1000) / (now - this._fpsLastCheck));
+            this._fpsFrames = 0;
+            this._fpsLastCheck = now;
+        }
+
+        const dt = Math.min(this._clock.getDelta(), 0.05);
+        const t = this._clock.elapsedTime;
+
+        if (this._controls) this._controls.update();
+        this._updateAnimation(dt, t);
+        this._renderer.render(this._scene, this._camera);
+    }
+
+    _updateAnimation(dt, t) {
+        const r = this._rig;
+        if (!r.root) return;
+
+        if (this._anim.camTargetPos && this._mode === 'full') {
+            this._camera.position.lerp(this._anim.camTargetPos, Math.min(1, dt * 6));
+            this._controls.target.lerp(this._anim.camTargetLook, Math.min(1, dt * 6));
+            if (this._camera.position.distanceTo(this._anim.camTargetPos) < 0.04) {
+                this._anim.camTargetPos = null;
+            }
+        }
+
+        for (const c of this._clouds) {
+            c.group.position.x += c.speed * dt;
+            c.group.position.y = c.baseY + Math.sin(t * 0.7 + c.phase) * 0.14;
+            if (c.group.position.x > 11) c.group.position.x = -11;
+        }
+
+        for (const wp of this._weatherParticles) {
+            if (wp.type === 'rain') {
+                wp.mesh.position.y -= wp.speed * dt;
+                if (wp.mesh.position.y < -0.5) wp.mesh.position.y = 6.2;
+            } else if (wp.type === 'snow') {
+                wp.mesh.position.y -= wp.speed * dt;
+                wp.mesh.position.x += Math.sin(t * 1.5 + wp.phase) * 0.35 * dt;
+                if (wp.mesh.position.y < -0.5) wp.mesh.position.y = 5.8;
+            } else if (wp.type === 'firefly') {
+                wp.mesh.position.set(
+                    wp.bx + Math.sin(t * wp.spd + wp.phase) * 0.55,
+                    wp.by + Math.cos(t * wp.spd * 1.3 + wp.phase) * 0.35,
+                    wp.bz + Math.cos(t * wp.spd * 0.8 + wp.phase) * 0.55
+                );
+            }
+        }
+
+        if (this._anim.speechTimer > 0) {
+            this._anim.speechTimer -= dt;
+            if (this._anim.speechTimer <= 0) {
+                this._anim.speechText = '';
+                if (this._speechSprite) this._speechSprite.visible = false;
+            }
+        }
+
+        this._anim.blinkTimer -= dt;
+        if (this._anim.blinkTimer <= 0) {
+            this._anim.blinkPhase += dt * 14;
+            const sY = Math.max(0.12, Math.abs(Math.cos(this._anim.blinkPhase)));
+            r.eyeL.scale.y = sY;
+            r.eyeR.scale.y = sY;
+            if (this._anim.blinkPhase >= Math.PI) {
+                r.eyeL.scale.y = 1;
+                r.eyeR.scale.y = 1;
+                this._anim.blinkPhase = 0;
+                this._anim.blinkTimer = 2.4 + Math.random() * 2.8;
+            }
+        }
+
+        if (this._anim.levelBeamLife > 0) {
+            this._anim.levelBeamLife = Math.max(0, this._anim.levelBeamLife - dt);
+            this._levelBeam.visible = this._anim.levelBeamLife > 0;
+            this._levelBeam.rotation.y += dt * 3.5;
+            this._levelBeam.material.opacity = Math.min(0.55, this._anim.levelBeamLife * 0.45);
+        }
+
+        if (this._campfireGroup && this._campfireGroup.visible) {
+            const wx = this._state.environment.weather;
+            const rain = (wx === 'rain'), snow = (wx === 'snow'), night = this._isNight();
+            const fk = rain ? 0.45 : (snow ? 1.15 : 1);
+            this._campFlames.forEach((f, idx) => {
+                const flk = 0.85 + Math.sin(t * (12 + idx * 5) + idx) * 0.22;
+                f.scale.y = (idx === 0 ? 2.4 : 1.8) * this.VOXEL * flk * fk;
+                f.visible = !(rain && idx === 1 && Math.sin(t * 9) > 0.35);
+            });
+            if (this._campLight) this._campLight.intensity = (1.8 + Math.sin(t * 14) * 0.35) * (rain ? 0.5 : 1) * (night ? 1.25 : 0.7);
+            this._anim.fireTimer += dt;
+            if (this._anim.fireTimer > (rain ? 0.4 : 0.16)) {
+                this._anim.fireTimer = 0;
+                this._spawnBurst(new THREE.Vector3(0, 0.32, 1.15), rain ? [0x94a3b8, 0x64748b] : [0xf97316, 0xfacc15, 0xfef08a], 1, rain ? 0.6 : 0.9, rain ? -2.2 : -1.6);
+            }
+        }
+
+        if (this._focusGroup && this._focusGroup.visible) {
+            if (this._focusRuneRing) this._focusRuneRing.rotation.y += dt * 0.75;
+            if (this._focusBookOrbit) {
+                this._focusBookOrbit.rotation.y -= dt * 1.15;
+                this._focusBookOrbit.position.y = 1.15 + Math.sin(t * 2.4) * 0.08;
+            }
+        }
+
+        this._biomeProps.blinkLeds.forEach(l => {
+            l.mesh.material.emissiveIntensity = Math.sin(t * 4.5 + l.phase) > 0 ? 1.5 : 0.15;
+        });
+        this._biomeProps.flames.forEach(f => {
+            f.scale.y = (1.6 + Math.sin(t * 14) * 0.35) * this.VOXEL;
+        });
+        this._biomeProps.floatingPillars.forEach(p => {
+            p.mesh.position.y = p.baseY + Math.sin(t * 1.4 + p.phase) * 0.14;
+        });
+
+        if (r.godHalo) {
+            r.godHalo.rotation.y += dt * 1.4;
+            r.godHalo.position.y = (11.4 + Math.sin(t * 3.0) * 0.35) * this.VOXEL;
+        }
+        r.godWings.forEach(w => {
+            w.grp.rotation.y = w.dir * (0.22 + Math.sin(t * 4.2) * 0.28);
+        });
+        if (this._getEffectiveOutfit() === 'god') {
+            this._anim.auraTimer += dt;
+            if (this._anim.auraTimer > 0.14) {
+                this._anim.auraTimer = 0;
+                this._spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 0.9, 0.25, (Math.random() - 0.5) * 0.9), [0xfacc15, 0xfef08a, 0xffffff], 1, 0.6, -1.8);
+            }
+        }
+
+        if (this._state.streakAura !== 'none') {
+            this._anim.streakAuraTimer += dt;
+            if (this._anim.streakAuraTimer > 0.1) {
+                this._anim.streakAuraTimer = 0;
+                const ang = Math.random() * Math.PI * 2;
+                const rad = 0.45 + Math.random() * 0.35;
+                const cols = this._state.streakAura === 'ember' ? [0xf97316, 0xfacc15, 0xef4444] : [0x8b5cf6, 0x38bdf8, 0xc084fc];
+                this._spawnBurst(new THREE.Vector3(Math.cos(ang) * rad, 0.2 + Math.random() * 0.4, Math.sin(ang) * rad), cols, 1, 0.7, -2.0);
+            }
+        }
+
+        if (r.grimoireMesh) {
+            r.grimoireMesh.position.y = 0.55 + Math.sin(t * 2.8) * 0.08;
+            r.grimoireMesh.rotation.y = Math.sin(t * 1.4) * 0.2;
+            this._anim.grimoireTimer += dt;
+            if (this._anim.grimoireTimer > 0.28) {
+                this._anim.grimoireTimer = 0;
+                const wp = new THREE.Vector3();
+                r.grimoireMesh.getWorldPosition(wp);
+                this._spawnBurst(wp, [0xa855f7, 0x38bdf8], 1, 0.5, -1.2);
+            }
+        }
+        if (r.capeMesh) {
+            const isMoving = this._anim.mode === 'walk' || this._anim.mode === 'run';
+            const swayAmp = this._anim.mode === 'run' ? 0.35 : (isMoving ? 0.18 : 0.06);
+            const swayBase = this._anim.mode === 'run' ? 0.38 : (isMoving ? 0.15 : 0.04);
+            r.capeMesh.rotation.x = swayBase + Math.sin(t * (isMoving ? 10 : 2.5)) * swayAmp;
+        }
+
+        // Multi-Pet Companion State-Reactive Animations
+        const dogState = this._anim.oneShot ? this._anim.oneShotType : this._anim.mode;
+        const lerpRate = Math.min(1, dt * 6.5);
+
+        for (const pr of this._petRigs) {
+            let hopY = 0;
+            if (pr.hopTimer > 0) {
+                pr.hopTimer = Math.max(0, pr.hopTimer - dt);
+                hopY = Math.abs(Math.sin(pr.hopTimer * 10)) * 0.45;
+            }
+            if (pr.type === 'dog') {
+                const side = pr.idx % 2 === 0 ? -1 : 1;
+
+                if (dogState === 'rest') {
+                    const tx = side * 0.92;
+                    const tz = 0.85 + (pr.idx > 1 ? 0.35 : 0);
+                    const moving = this._moveDogSafely(pr, tx, tz, 1.5, dt, side * -1.15);
+                    pr.root.position.y += (hopY - pr.root.position.y) * lerpRate;
+
+                    const breath = Math.sin(t * 2.2 + pr.idx) * 0.014;
+                    pr.body.position.y += ((pr.baseBodyY - 0.145 + breath) - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x += (0 - pr.body.rotation.x) * lerpRate;
+                    pr.head.rotation.x += ((0.24 + breath * 1.5) - pr.head.rotation.x) * lerpRate;
+                    pr.head.rotation.z += ((side * 0.14) - pr.head.rotation.z) * lerpRate;
+                    if (moving > 0.25) {
+                        const st = Math.sin(t * 10) * 0.45;
+                        pr.legs[0].rotation.x = st; pr.legs[1].rotation.x = -st;
+                        pr.legs[2].rotation.x = -st; pr.legs[3].rotation.x = st;
+                    } else {
+                        pr.legs[0].rotation.x += (-1.38 - pr.legs[0].rotation.x) * lerpRate;
+                        pr.legs[1].rotation.x += (-1.38 - pr.legs[1].rotation.x) * lerpRate;
+                        pr.legs[2].rotation.x += (1.25 - pr.legs[2].rotation.x) * lerpRate;
+                        pr.legs[3].rotation.x += (1.25 - pr.legs[3].rotation.x) * lerpRate;
+                    }
+                    pr.tail.rotation.z = Math.sin(t * 2.6 + pr.idx) * 0.18;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * 0.16; });
+
+                } else if (dogState === 'focus') {
+                    const tx = side * 1.15;
+                    const tz = 0.42;
+                    this._moveDogSafely(pr, tx, tz, 1.5, dt, Math.atan2(-tx, -tz));
+                    pr.root.position.y += (hopY - pr.root.position.y) * lerpRate;
+
+                    pr.body.position.y += ((pr.baseBodyY - 0.055) - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x += (-0.36 - pr.body.rotation.x) * lerpRate;
+                    pr.head.rotation.x += (0.22 - pr.head.rotation.x) * lerpRate;
+                    pr.head.rotation.z += (Math.sin(t * 1.1 + pr.idx * 2) * 0.16 - pr.head.rotation.z) * lerpRate;
+                    pr.legs[0].rotation.x += (0.34 - pr.legs[0].rotation.x) * lerpRate;
+                    pr.legs[1].rotation.x += (0.34 - pr.legs[1].rotation.x) * lerpRate;
+                    pr.legs[2].rotation.x += (-1.08 - pr.legs[2].rotation.x) * lerpRate;
+                    pr.legs[3].rotation.x += (-1.08 - pr.legs[3].rotation.x) * lerpRate;
+                    pr.tail.rotation.z = Math.sin(t * 5.2 + pr.idx) * 0.28;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * 0.12; });
+
+                } else if (dogState === 'attack') {
+                    const tx = side * 1.12;
+                    const tz = 0.48;
+                    this._moveDogSafely(pr, tx, tz, 1.8, dt, 0);
+                    pr.root.position.y += (hopY - pr.root.position.y) * lerpRate;
+
+                    const barkBob = Math.abs(Math.sin(t * 16 + pr.idx)) * 0.16;
+                    pr.body.position.y += ((pr.baseBodyY - 0.04) - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x += (0.24 - pr.body.rotation.x) * lerpRate;
+                    pr.head.rotation.x += ((-0.26 - barkBob) - pr.head.rotation.x) * lerpRate;
+                    pr.head.rotation.z += (0 - pr.head.rotation.z) * lerpRate;
+                    pr.legs[0].rotation.x += (-0.52 - pr.legs[0].rotation.x) * lerpRate;
+                    pr.legs[1].rotation.x += (-0.52 - pr.legs[1].rotation.x) * lerpRate;
+                    pr.legs[2].rotation.x += (0.22 - pr.legs[2].rotation.x) * lerpRate;
+                    pr.legs[3].rotation.x += (0.22 - pr.legs[3].rotation.x) * lerpRate;
+                    pr.tail.rotation.z = Math.sin(t * 24) * 0.55;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * (0.28 + barkBob); });
+
+                } else if (dogState === 'victory') {
+                    pr.root.rotation.y += dt * 7.5;
+                    pr.root.position.y = Math.max(hopY, Math.abs(Math.sin(t * 11 + pr.idx)) * 0.36);
+                    pr.body.position.y += (pr.baseBodyY - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x += (-0.18 - pr.body.rotation.x) * lerpRate;
+                    pr.head.rotation.x += (-0.18 - pr.head.rotation.x) * lerpRate;
+                    pr.head.rotation.z += (0 - pr.head.rotation.z) * lerpRate;
+                    const flail = Math.sin(t * 18) * 0.5;
+                    pr.legs[0].rotation.x = flail;
+                    pr.legs[1].rotation.x = -flail;                    pr.legs[2].rotation.x = -flail;
+                    pr.legs[3].rotation.x = flail;
+                    pr.tail.rotation.z = Math.sin(t * 28) * 0.65;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * 0.38; });
+
+                } else if (dogState === 'run') {
+                    pr.angle += pr.speed * 2.0 * dt;
+                    const tx = Math.cos(pr.angle) * pr.rad;
+                    const tz = Math.sin(pr.angle) * pr.rad;
+                    const gallop = Math.sin(t * 16 + pr.idx * 2.2);
+                    const bound = Math.max(0, Math.sin(t * 16 + pr.idx * 2.2 + 0.8)) * 0.16;
+
+                    this._moveDogSafely(pr, tx, tz, 2.8, dt);
+                    pr.root.position.y = hopY + bound;
+
+                    pr.body.position.y += (pr.baseBodyY - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x = gallop * 0.22;
+                    pr.head.rotation.x = -gallop * 0.12;
+                    pr.head.rotation.z = 0;
+                    pr.legs[0].rotation.x = gallop * 0.88;
+                    pr.legs[1].rotation.x = gallop * 0.82;
+                    pr.legs[2].rotation.x = -gallop * 0.88;
+                    pr.legs[3].rotation.x = -gallop * 0.82;
+                    pr.tail.rotation.z = Math.sin(t * 20) * 0.5;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * (0.25 + Math.abs(gallop) * 0.35); });
+
+                    pr.dustTimer += dt;
+                    if (pr.dustTimer > 0.16) {
+                        pr.dustTimer = 0;
+                        this._spawnBurst(new THREE.Vector3(pr.root.position.x, 0.05, pr.root.position.z), [0xe2e8f0, 0x94a3b8], 1, 0.9, 2.2);
+                    }
+
+                } else if (dogState === 'walk') {
+                    pr.angle += pr.speed * dt;
+                    const tx = Math.cos(pr.angle) * pr.rad;
+                    const tz = Math.sin(pr.angle) * pr.rad;
+                    this._moveDogSafely(pr, tx, tz, 1.35, dt);
+                    pr.root.position.y = hopY + Math.abs(Math.sin(t * 11 + pr.idx)) * 0.04;
+
+                    pr.body.position.y += (pr.baseBodyY - pr.body.position.y) * lerpRate;
+                    pr.body.rotation.x += (0 - pr.body.rotation.x) * lerpRate;
+                    pr.head.rotation.x += (0 - pr.head.rotation.x) * lerpRate;
+                    pr.head.rotation.z += (0 - pr.head.rotation.z) * lerpRate;
+                    const stride = Math.sin(t * 11 + pr.rad * 4) * 0.55;
+                    pr.legs[0].rotation.x = stride;
+                    pr.legs[1].rotation.x = -stride;
+                    pr.legs[2].rotation.x = -stride;
+                    pr.legs[3].rotation.x = stride;
+                    pr.tail.rotation.z = Math.sin(t * (hopY > 0 ? 22 : 12)) * 0.45;
+                    pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * (0.12 + Math.abs(stride) * 0.25); });
+
+                } else {
+                    pr.idleTimer -= dt;
+                    if (pr.idleTimer <= 0) {
+                        pr.isPaused = !pr.isPaused;
+                        pr.idleTimer = pr.isPaused ? (2.6 + Math.random() * 2.4) : (2.2 + Math.random() * 2.2);
+                    }
+
+                    if (pr.isPaused) {
+                        const lookAtHero = Math.atan2(-pr.root.position.x, -pr.root.position.z);
+                        this._moveDogSafely(pr, pr.root.position.x, pr.root.position.z, 0.8, dt, lookAtHero);
+                        pr.root.position.y += (hopY - pr.root.position.y) * lerpRate;
+                        pr.body.position.y += (pr.baseBodyY - pr.body.position.y) * lerpRate;
+                        pr.body.rotation.x += (0 - pr.body.rotation.x) * lerpRate;
+                        pr.head.rotation.x += (-0.12 - pr.head.rotation.x) * lerpRate;
+                        pr.head.rotation.z += (Math.sin(t * 1.6 + pr.idx) * 0.22 - pr.head.rotation.z) * lerpRate;
+                        pr.legs.forEach(lg => { lg.rotation.x += (0 - lg.rotation.x) * lerpRate; });
+                        pr.tail.rotation.z = Math.sin(t * (hopY > 0 ? 22 : 9.5)) * 0.42;
+                        pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * 0.14; });
+                    } else {
+                        pr.angle += pr.speed * 0.65 * dt;
+                        const tx = Math.cos(pr.angle) * pr.rad;
+                        const tz = Math.sin(pr.angle) * pr.rad;
+                        this._moveDogSafely(pr, tx, tz, 0.95, dt);
+                        pr.root.position.y = hopY + Math.abs(Math.sin(t * 8 + pr.idx)) * 0.03;
+                        pr.body.position.y += (pr.baseBodyY - pr.body.position.y) * lerpRate;
+                        pr.body.rotation.x += (0 - pr.body.rotation.x) * lerpRate;
+                        pr.head.rotation.x += (0.06 - pr.head.rotation.x) * lerpRate;
+                        pr.head.rotation.z += (0 - pr.head.rotation.z) * lerpRate;
+                        const stride = Math.sin(t * 8 + pr.rad * 4) * 0.42;
+                        pr.legs[0].rotation.x = stride;
+                        pr.legs[1].rotation.x = -stride;
+                        pr.legs[2].rotation.x = -stride;
+                        pr.legs[3].rotation.x = stride;
+                        pr.tail.rotation.z = Math.sin(t * 10) * 0.35;
+                        pr.ears.forEach((e, i) => { e.rotation.z = (i === 0 ? 1 : -1) * (0.12 + Math.abs(stride) * 0.2); });
+                    }
+                }
+            } else if (pr.type === 'wisp') {
+                pr.angle += pr.speed * dt;
+                pr.root.position.set(Math.cos(pr.angle) * pr.rad, hopY + Math.sin(t * 3.2) * 0.15, Math.sin(pr.angle) * pr.rad);
+                pr.coreGrp.rotation.y = t * 1.8;
+                pr.orbit.rotation.y = -t * 3.5;
+            }
+        }
+
+        // Reset Rig Transforms Before Applying Pose
+        r.body.position.set(0, 0.62, 0);
+        r.body.rotation.set(0, 0, 0);
+        r.head.rotation.set(0, 0, 0);
+        r.leftArm.rotation.set(0, 0, 0.1);
+        r.rightArm.rotation.set(0, 0, -0.1);
+        r.leftLeg.position.set(-0.18, 0.58, 0);
+        r.rightLeg.position.set(0.18, 0.58, 0);
+        r.leftLeg.rotation.set(0, 0, 0);
+        r.rightLeg.rotation.set(0, 0, 0);
+        if (r.nockedArrow) r.nockedArrow.visible = false;
+
+        const wType = this._getEffectiveWeapon().type;
+        const weaponInHand = r.weaponGroup && !this._state.autoSheath && this._anim.mode !== 'rest' && this._anim.mode !== 'focus';
+
+        if (this._anim.oneShot && this._anim.oneShotType === 'victory') {
+            this._anim.timer += dt;
+            const dur = 1.25;
+            const p = Math.min(1, this._anim.timer / dur);
+            const jump = Math.abs(Math.sin(p * Math.PI * 2)) * 0.48;
+            r.body.position.y = 0.62 + jump;
+            r.leftLeg.position.y = 0.58 + jump;
+            r.rightLeg.position.y = 0.58 + jump;
+            r.leftArm.rotation.set(-2.5, 0, 0.35);
+            r.rightArm.rotation.set(-2.5, 0, -0.35);
+            if (p >= 1) {
+                this._anim.oneShot = false;
+                this._anim.oneShotType = null;
+            }
+        } else if (this._anim.oneShot && this._anim.oneShotType === 'attack') {
+            this._anim.timer += dt;
+            const { type, tier } = this._getEffectiveWeapon();
+            const dur = type === 'bow' ? 0.72 : 0.56;
+            const p = Math.min(1, this._anim.timer / dur);
+
+            if (type === 'bow') {
+                r.body.rotation.y = -0.62;
+                r.head.rotation.y = 0.62;
+                r.leftArm.rotation.set(-1.55, 0.62, 0.08);
+                const drawPull = p < 0.65 ? (p / 0.65) : 0;
+                r.rightArm.rotation.set(-1.45, -0.35, -0.18 - drawPull * 0.45);
+                if (r.nockedArrow) {
+                    r.nockedArrow.visible = p < 0.65;
+                    r.nockedArrow.position.z = -drawPull * 0.22;
+                }
+                if (p >= 0.65 && !this._anim.vfxFired) {
+                    this._anim.vfxFired = true;
+                    this._spawnArrow(tier);
+                    this._sfx.play('bow');
+                }
+            } else if (type === 'sword') {
+                const swing = p < 0.35 ? (-2.0 * (p / 0.35)) : (-2.0 + 3.2 * Math.min(1, (p - 0.35) / 0.3));
+                r.body.rotation.y = -0.35 + p * 0.75;
+                r.rightArm.rotation.set(swing, 0, -0.28);
+                if (p >= 0.45 && !this._anim.vfxFired) {
+                    this._anim.vfxFired = true;
+                    this._spawnSlashArc(tier, tier === 5);
+                    this._sfx.play(tier === 5 ? 'masterSword' : 'sword');
+                }
+            } else if (type === 'staff') {
+                r.rightArm.rotation.set(-1.45 + Math.sin(p * Math.PI) * 0.25, 0, -0.18);
+                r.body.position.y = 0.62 + Math.sin(p * Math.PI) * 0.08;
+                if (p >= 0.45 && !this._anim.vfxFired) {
+                    this._anim.vfxFired = true;
+                    this._spawnMagicOrb(tier);
+                    this._sfx.play('staff');
+                }
+            } else if (type === 'axe') {
+                const cleave = p < 0.42 ? (-2.35 * (p / 0.42)) : (-2.35 + 3.55 * Math.min(1, (p - 0.42) / 0.25));
+                r.rightArm.rotation.set(cleave, 0, -0.15);
+                r.leftArm.rotation.set(cleave * 0.55, 0, 0.15);
+                r.body.rotation.x = p > 0.45 ? 0.22 : -0.1;
+                if (p >= 0.56 && !this._anim.vfxFired) {
+                    this._anim.vfxFired = true;
+                    this._spawnBurst(new THREE.Vector3(0, 0.12, 1.05), tier === 5 ? [0x38bdf8, 0xfacc15, 0xffffff] : [0x94a3b8, 0xd97706], 18, 4.2, 7.5);
+                    this._sfx.play('axe');
+                }
+            } else {
+                r.rightArm.rotation.x = p < 0.5 ? -Math.sin(p * Math.PI * 2) * 1.65 : 0;
+                r.leftArm.rotation.x = p >= 0.5 ? -Math.sin((p - 0.5) * Math.PI * 2) * 1.65 : 0;
+                r.body.rotation.y = p < 0.5 ? 0.3 : -0.3;
+                if (p >= 0.25 && !this._anim.vfxFired) {
+                    this._anim.vfxFired = true;
+                    this._spawnBurst(new THREE.Vector3(0, 1.1, 0.9), [0xfacc15, 0xffffff], 8, 2.5, 4.0);
+                    this._sfx.play('punch');
+                }
+            }
+
+            if (p >= 1) {
+                this._anim.oneShot = false;
+                this._anim.oneShotType = null;
+                this._updateWeaponMountAttachment();
+            }
+        } else if (this._anim.mode === 'walk') {
+            const cy = Math.sin(t * 6.5);
+            r.body.position.y = 0.62 + Math.abs(cy) * 0.05;
+            r.leftLeg.rotation.x = cy * 0.55;
+            r.rightLeg.rotation.x = -cy * 0.55;
+            r.leftArm.rotation.x = -cy * 0.42;
+            r.rightArm.rotation.x = cy * 0.42;
+            if (weaponInHand) {
+                if (wType === 'bow') {
+                    r.leftArm.rotation.set(-0.32 - cy * 0.16, 0, 0.22);
+                } else if (wType === 'staff') {
+                    r.rightArm.rotation.set(-0.52 + cy * 0.12, 0, -0.18);
+                } else {
+                    r.rightArm.rotation.set(-0.34 + cy * 0.18, 0, -0.2);
+                }
+            }
+        } else if (this._anim.mode === 'run') {
+            const cy = Math.sin(t * 12.5);
+            r.body.position.y = 0.62 + Math.abs(cy) * 0.1;
+            r.body.rotation.x = 0.18;
+            r.leftLeg.rotation.x = cy * 0.95;
+            r.rightLeg.rotation.x = -cy * 0.95;
+            r.leftArm.rotation.x = -cy * 0.85;
+            r.rightArm.rotation.x = cy * 0.85;
+            if (weaponInHand) {
+                if (wType === 'bow') {
+                    r.leftArm.rotation.set(-0.45 - cy * 0.2, 0, 0.26);
+                } else if (wType === 'staff') {
+                    r.rightArm.rotation.set(-0.6 + cy * 0.18, 0, -0.22);
+                } else {
+                    r.rightArm.rotation.set(-0.42 + cy * 0.24, 0, -0.24);
+                }
+            }
+            this._anim.dustTimer += dt;
+            if (this._anim.dustTimer > 0.12) {
+                this._anim.dustTimer = 0;
+                this._spawnBurst(new THREE.Vector3((Math.random() - 0.5) * 0.35, 0.05, -0.35), [0xe2e8f0, 0x94a3b8], 2, 1.2, 1.8);
+            }
+        } else if (this._anim.mode === 'focus') {
+            const hover = 0.24 + Math.sin(t * 2.2) * 0.08;
+            r.body.position.y = 0.42 + hover;
+            r.leftLeg.position.set(-0.24, 0.35 + hover, 0.12);
+            r.rightLeg.position.set(0.24, 0.35 + hover, 0.12);
+            r.leftLeg.rotation.set(-1.35, 0.45, 0.3);
+            r.rightLeg.rotation.set(-1.35, -0.45, -0.3);
+            r.leftArm.rotation.set(-0.7, 0.35, 0.2);
+            r.rightArm.rotation.set(-0.7, -0.35, -0.2);
+        } else if (this._anim.mode === 'rest') {
+            r.body.position.set(0, 0.34, -0.15);
+            r.body.rotation.x = 0.08;
+            r.leftLeg.position.set(-0.2, 0.28, 0.05);
+            r.rightLeg.position.set(0.2, 0.28, 0.05);
+            r.leftLeg.rotation.x = -1.45;
+            r.rightLeg.rotation.x = -1.45;
+            r.leftArm.rotation.set(-0.55, 0.15, 0.1);
+            r.rightArm.rotation.set(-0.55, -0.15, -0.1);
+        } else {
+            const br = Math.sin(t * 2.4);
+            r.body.position.y = 0.62 + br * 0.03;
+            r.leftArm.rotation.z = 0.1 + br * 0.04;
+            r.rightArm.rotation.z = -0.1 - br * 0.04;
+            if (weaponInHand) {
+                if (wType === 'bow') {
+                    r.leftArm.rotation.set(-0.36, 0, 0.22 + br * 0.03);
+                } else if (wType === 'staff') {
+                    r.rightArm.rotation.set(-0.55, 0, -0.16 - br * 0.03);
+                } else {
+                    r.rightArm.rotation.set(-0.34, 0, -0.18 - br * 0.03);
+                }
+            }
+        }
+
+        // Update Slash Arcs
+        for (let i = this._slashes.length - 1; i >= 0; i--) {
+            const sl = this._slashes[i];
+            sl.life += dt;
+            if (sl.isMaster) sl.mesh.position.z += dt * 7.5;
+            sl.mesh.material.opacity = Math.max(0, 1 - sl.life / sl.maxLife);
+            if (sl.life >= sl.maxLife) {
+                sl.mesh.geometry.dispose();
+                sl.mesh.material.dispose();
+                this._scene.remove(sl.mesh);
+                this._slashes.splice(i, 1);
+            }
+        }
+
+        // Update Arrows & Magic Staff Projectiles
+        for (let i = this._projectiles.length - 1; i >= 0; i--) {
+            const pr = this._projectiles[i];
+            pr.life += dt;
+            pr.vel.y -= pr.gravity * dt;
+            pr.mesh.position.addScaledVector(pr.vel, dt);
+            if (pr.isMagic) {
+                pr.mesh.rotation.y += dt * 6.5;
+                pr.mesh.rotation.x += dt * 4.0;
+                if (Math.random() < 0.55) {
+                    this._spawnBurst(pr.mesh.position.clone(), [pr.color, 0xffffff], 1, 0.9, 0.4);
+                }
+            } else {
+                pr.mesh.lookAt(pr.mesh.position.clone().add(pr.vel));
+                if (pr.color === 0x38bdf8 && Math.random() < 0.5) {
+                    this._spawnBurst(pr.mesh.position.clone(), [0x38bdf8, 0xfef08a], 1, 0.8, 0.6);
+                }
+            }
+            if (pr.life >= pr.maxLife || pr.mesh.position.y < -1.8) {
+                this._spawnBurst(pr.mesh.position.clone(), [pr.color, 0xffffff], pr.isMagic ? 12 : 7, 3.0, 4.5);
+                this._disposeGroup(pr.mesh);
+                this._scene.remove(pr.mesh);
+                this._projectiles.splice(i, 1);
+            }
+        }
+
+        // Update Particles
+        for (let i = this._particles.length - 1; i >= 0; i--) {
+            const pt = this._particles[i];
+            pt.life += dt;
+            pt.vel.y -= pt.gravity * dt;
+            pt.mesh.position.addScaledVector(pt.vel, dt);
+            pt.mesh.rotation.y += pt.spin * dt;
+            pt.mesh.scale.multiplyScalar(0.985);
+            if (pt.life >= pt.maxLife) {
+                if (pt.isGroup) this._disposeGroup(pt.mesh);
+                else if (pt.mesh.material) pt.mesh.material.dispose();
+                this._scene.remove(pt.mesh);
+                this._particles.splice(i, 1);
+            }
+        }
+    }
+}
+const AK='petrio-avatar-v2';
+const RC={Common:'#b39b74',Rare:'#6aa0d8',Epic:'#c084fc',Legendary:'#e0b341'};
+const $=i=>document.getElementById(i);
+const MED={player:{gold:0,name:'Hero'},ownedBiomes:['grass','keep'],equippedBiome:'keep',equippedWeapon:{type:'sword',tier:1},equippedPets:['jack_russell','springer'],equippedBackSlot:'none',
+  environment:{timeOfDay:'sunset',weather:'fireflies'},
+  appearance:{hairStyle:'long',hairColor:'#5a3a22',facialHair:'beard',topStyle:'tunic',topColor:'#8c1f2b',pantsColor:'#3a2a1c',shoesColor:'#4a3320'}};
+let av=null;
+try{
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+  if(saved&&saved.environment&&saved.environment.timeOfDay==='day'&&saved.environment.weather==='clear')saved.environment={timeOfDay:'sunset',weather:'fireflies'};
+  const pq=window.__pq||{level:1,xp:0,streak:0};
+  const init=saved||MED;
+  init.player=Object.assign({},init.player,{level:pq.level,xp:pq.xp,streak:pq.streak});
+  av=new VoxelAvatarCore(null,{mode:'widget',devUnlockAll:false,initialState:init});
+  $('avfail').hidden=true;$('shop').hidden=false;$('gold2s').hidden=false;document.body.classList.add('av');
+  const live=()=>av._mounted;
+  const applySky=()=>{try{let tm=av.getState().environment.timeOfDay;if(tm==='auto'){const h=new Date().getHours();tm=(h>=7&&h<17)?'day':((h>=17&&h<20)||(h>=5&&h<7))?'sunset':'night';}$('avstage').setAttribute('data-tod',tm);}catch(e){}};
+  applySky();
+  window.addEventListener('pq-tab',e=>{try{
+    if(e.detail.tab==='hero'){if(!live()){av.mount($('avatar-mount'));reactEnv();}}
+    else if(live())av.unmount();}catch(err){console.error(err)}});
+  let lvl=pq.level;
+  window.addEventListener('pq-sync',e=>{const d=e.detail;try{
+    if(d.level!==lvl){const up=d.level>lvl,gain=d.level-lvl;lvl=d.level;av.setState({player:{level:d.level,xp:d.xp}});
+      if(up){if(live())av.triggerEvent('levelUp',{skipLevelAdd:true});av.addGold(50*gain);}}
+    av.setStreak(d.streak);}catch(err){console.error(err)}});
+  window.addEventListener('pq-task',e=>{try{
+    if(live())av.triggerEvent('taskComplete',{message:'+'+e.detail.xp+' XP, +'+e.detail.xp*2+' G'});
+    av.addGold(e.detail.xp*2);}catch(err){console.error(err)}});
+  av.on('stateChange',s=>{try{localStorage.setItem(AK,JSON.stringify(s))}catch(e){}applySky();renderShop();});
+  let tab='outfit';
+  const TABS=[['outfit','Outfits'],['weapon','Weapons'],['pet','Hounds'],['biome','Realms'],['backSlot','Back'],['sky','Sky']];
+  const TODS=[['day','Day'],['sunset','Dusk'],['night','Night'],['auto','Auto']],WS=[['clear','Clear'],['rain','Rain'],['snow','Snow'],['fireflies','Fireflies']];
+  const skyHtml=env=>'<div class="lbl" style="margin-top:8px">Time of day</div><div class="ward">'+TODS.map(x=>'<div class="wc tab'+(env.timeOfDay===x[0]?' on':'')+'" data-env="t:'+x[0]+'">'+x[1]+'</div>').join('')+'</div><div class="lbl" style="margin-top:8px">Weather</div><div class="ward">'+WS.map(x=>'<div class="wc tab'+(env.weather===x[0]?' on':'')+'" data-env="w:'+x[0]+'">'+x[1]+'</div>').join('')+'</div>';
+  let list=[];
+  function build(){const C=AVATAR_CATALOG,s=av.getState(),o=[];
+    if(tab==='outfit')C.outfits.forEach(i=>o.push({cat:'outfit',id:i.id,tier:1,i,own:s.ownedOutfits.includes(i.id),eq:s.equippedOutfit===i.id}));
+    if(tab==='weapon')Object.keys(C.weapons).forEach(t=>C.weapons[t].tiers.forEach(i=>o.push({cat:'weapon',id:t,tier:i.tier,i,own:(s.ownedWeapons[t]||1)>=i.tier,eq:s.equippedWeapon.type===t&&s.equippedWeapon.tier===i.tier})));
+    if(tab==='pet')C.pets.forEach(i=>{const eq=s.equippedPets.includes(i.id);o.push({cat:'pet',id:i.id,tier:1,i,own:eq||s.ownedPets.includes(i.id),eq});});
+    if(tab==='biome')C.biomes.forEach(i=>o.push({cat:'biome',id:i.id,tier:1,i,own:s.ownedBiomes.includes(i.id),eq:s.equippedBiome===i.id}));
+    if(tab==='backSlot')C.backSlots.forEach(i=>o.push({cat:'backSlot',id:i.id,tier:1,i,own:s.ownedBackSlots.includes(i.id),eq:s.equippedBackSlot===i.id}));
+    return o;}
+  function renderShop(){const s=av.getState(),P=s.player;
+    $('gold').textContent=P.gold+' G';$('gold2').textContent=P.gold+' G';
+    $('stabs').innerHTML=TABS.map(t=>'<div class="wc tab'+(t[0]===tab?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</div>').join('');
+    if(tab==='sky'){list=[];$('sitems').innerHTML=skyHtml(s.environment);return;}
+    list=build();
+    $('sitems').innerHTML=list.map((it,n)=>{const i=it.i;let b;
+      if(it.eq)b='<button class="btn on" data-n="'+n+'">'+(it.cat==='pet'?'With you':'Equipped')+'</button>';
+      else if(it.own)b='<button class="btn" data-n="'+n+'">'+(it.cat==='pet'?'Call':'Equip')+'</button>';
+      else if(P.level<i.reqLevel)b='<button class="btn g" disabled>Lv '+i.reqLevel+'</button>';
+      else if(P.gold<i.cost)b='<button class="btn g" disabled>'+i.cost+' G</button>';
+      else b='<button class="btn" data-n="'+n+'">Buy '+i.cost+' G</button>';
+      return '<div class="si"><span><b style="font-weight:400;color:'+(RC[i.rarity]||'#fff')+'">'+i.name+'</b><small>'+i.rarity+(i.cost?' \u00b7 '+i.cost+' G':'')+' \u00b7 Lv '+i.reqLevel+'</small></span>'+b+'</div>';}).join('');}
+  async function act(it){
+    let bought=false;
+    if(!it.own){const r=await av.buyItem(it.cat,it.id,it.tier);if(!r.ok){if(live())av.say(r.reason||'Cannot buy that yet',2500);renderShop();return;}bought=true;}
+    if(it.cat==='outfit')av.equipOutfit(it.id);
+    else if(it.cat==='weapon')av.equipWeapon(it.id,it.tier);
+    else if(it.cat==='biome')av.equipBiome(it.id);
+    else if(it.cat==='backSlot')av.equipBackSlot(it.id);
+    else if(it.cat==='pet'){const eq=av.getState().equippedPets.includes(it.id);if(bought?!eq:true)av.togglePet(it.id);}
+    renderShop();}
+  $('stabs').onclick=e=>{const t=e.target.getAttribute('data-t');if(t){tab=t;renderShop();}};
+  $('sitems').onclick=e=>{const n=e.target.getAttribute('data-n');if(n!==null)act(list[+n]);const en=e.target.getAttribute('data-env');if(en){const k=en.split(':');av.setEnvironment(k[0]==='t'?{timeOfDay:k[1]}:{weather:k[1]});}};
+  const markAct=a=>[].forEach.call($('acts').querySelectorAll('[data-a]'),b=>b.classList.toggle('on',b.getAttribute('data-a')===a));
+  let auto=true,autoActive=false,userPick=false,lastKey='';
+  const resolveTod=()=>{let tm=av.getState().environment.timeOfDay;if(tm==='auto'){const h=new Date().getHours();tm=(h>=7&&h<17)?'day':((h>=17&&h<20)||(h>=5&&h<7))?'sunset':'night';}return tm;};
+  const envKey=()=>resolveTod()+'|'+av.getState().environment.weather;
+  const reactEnv=()=>{if(!auto||!live())return;const night=resolveTod()==='night',rain=av.getState().environment.weather==='rain',need=night||rain;
+    if(need&&!autoActive&&!userPick){autoActive=true;av.playAnimation('rest');markAct('rest');av.say(rain?'Rain! Sheltering by the fire.':'Night falls. Time for a fire.',2600);}
+    else if(!need&&autoActive){autoActive=false;av.playAnimation('idle');markAct('idle');av.say('Back to adventure!',2200);}};
+  lastKey=envKey();
+  av.on('environmentChanged',()=>{userPick=false;lastKey=envKey();reactEnv();});
+  setInterval(()=>{try{const k=envKey();if(k!==lastKey){lastKey=k;userPick=false;if(live())av._applyEnvironment();applySky();reactEnv();}}catch(e){}},60000);
+  $('autob').onclick=e=>{auto=!auto;e.target.textContent='Auto: '+(auto?'on':'off');e.target.classList.toggle('on',auto);if(auto)reactEnv();};
+  $('acts').onclick=e=>{const a=e.target.getAttribute('data-a');if(!a||!live())return;
+    if(a==='attack')av.playAnimation('attack');
+    else if(a==='cheer')av.triggerEvent('taskComplete',{message:'Huzzah!'});
+    else if(a==='fanfare')av.triggerEvent('levelUp',{skipLevelAdd:true});
+    else{av.playAnimation(a);markAct(a);userPick=true;autoActive=false;}};
+  $('cams').onclick=e=>{const c=e.target.getAttribute('data-c');
+    if(e.target.id==='freecam'){const f=av.getMode()!=='full';av.setMode(f?'full':'widget');$('avstage').classList.toggle('free',f);e.target.textContent='Free camera: '+(f?'on':'off');e.target.classList.toggle('on',f);}
+    else if(c&&live())av.setCameraPreset(c);};
+  $('t5').onclick=()=>av.addGold(200);
+  renderShop();
+}catch(err){
+  console.error('Avatar failed to load',err);
+}
+</script>
+</body>
+</html>
