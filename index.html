@@ -174,10 +174,6 @@ body.av .title{left:14px}
   </div>
 
   <div id="tab-s" class="panel">
-    <div class="box" id="srvbox" hidden>
-      <div class="lbl">Petrio server: <span id="srvst">checking...</span></div>
-      <div class="add" id="srvkeyrow" style="margin-top:8px" hidden><input id="srvkey" type="password" placeholder="Admin access key" autocomplete="off" aria-label="Access key"><button class="btn" id="srvgo">Connect</button></div>
-    </div>
     <div class="box">
       <div class="lbl">Last 14 days. Gold bars mean every quest was cleared. Tap one to open it.</div>
       <div class="hist" id="hist"></div>
@@ -309,42 +305,8 @@ function fakeStreak(n){var tk=key(new Date());for(var i=1;i<=n;i++){var k=shift(
 $('t1').onclick=function(){testXP(50)};
 $('t2').onclick=function(){fakeStreak(2)};
 $('t3').onclick=function(){fakeStreak(6)};
-var armed=false;$('t4').onclick=function(){if(srvOn){toast('Shared quest history is protected. Use a verified backup and admin recovery process for a full reset.');return;}if(!armed){armed=true;$('t4').textContent='Tap again to confirm';setTimeout(function(){armed=false;$('t4').textContent='Reset everything'},3000);return;}
+var armed=false;$('t4').onclick=function(){if(!armed){armed=true;$('t4').textContent='Tap again to confirm';setTimeout(function(){armed=false;$('t4').textContent='Reset everything'},3000);return;}
   S={days:{},awards:[]};save();armed=false;$('t4').textContent='Reset everything';sel=key(new Date());render();};
-var SNAP={},srvOn=false,srvKey='',syncBusy=false,syncAgain=false,readyRes;
-try{srvKey=localStorage.getItem('petrio-key')||''}catch(e){}
-window.__pqReady=new Promise(function(r){readyRes=r;});
-function srvMsg(m,ask){var e=$('srvst');if(e)e.textContent=m;if($('srvkeyrow'))$('srvkeyrow').hidden=!ask;}
-function snapSig(dk,x){return dk+'|'+x.t+'|'+(x.x||10)+'|'+(x.d?1:0);}
-function collect(){var ch=[],seen={};
-  Object.keys(S.days).forEach(function(dk){S.days[dk].forEach(function(x){seen[x.id]=1;
-    if(SNAP[x.id]!==snapSig(dk,x))ch.push({id:x.id,title:x.t,date:dk,xp:x.x||10,done:!!x.d,u:Date.now()});});});
-  return{tasks:ch,deleted:Object.keys(SNAP).filter(function(id){return !seen[id]})};}
-function applyServer(r){var before=JSON.stringify(S.days)+JSON.stringify(S.awards),days={};SNAP={};
-  r.tasks.forEach(function(k){(days[k.date]=days[k.date]||[]).push({id:k.id,t:k.title,x:k.xp,d:!!k.done});SNAP[k.id]=snapSig(k.date,{t:k.title,x:k.xp,d:!!k.done});});
-  S.days=days;S.awards=r.awards||[];
-  try{localStorage.setItem(KEY,JSON.stringify(S));
-    if(r.avatar&&r.avatar.state&&r.avatar.u>(+localStorage.getItem('petrio-avatar-u')||0)){localStorage.setItem('petrio-avatar-v2',JSON.stringify(r.avatar.state));localStorage.setItem('petrio-avatar-u',String(r.avatar.u));}}catch(e){}
-  return before!==JSON.stringify(S.days)+JSON.stringify(S.awards);}
-function srvSync(){if(!srvOn||!srvKey)return Promise.resolve();
-  if(syncBusy){syncAgain=true;return Promise.resolve();}
-  syncBusy=true;var c=collect(),av=window.__pqAv,body={tasks:c.tasks,deleted:c.deleted,awards:S.awards};
-  if(av&&av.dirty){body.avatar=av.state;body.avatar_u=av.u;}
-  return fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+srvKey},body:JSON.stringify(body)})
-    .then(function(res){if(res.status===401||res.status===403){srvMsg('Access key rejected, try again',true);throw new Error('auth');}return res.json();})
-    .then(function(r){if(av&&body.avatar)av.dirty=false;
-      if(syncAgain){syncAgain=false;return;}
-      srvMsg('Connected. Syncing every few seconds.',false);
-      if(applyServer(r))render();})
-    .catch(function(e){if(e.message!=='auth')srvMsg('Server unreachable, will retry',false);})
-    .then(function(){syncBusy=false;readyRes();if(syncAgain){syncAgain=false;srvSync();}});}
-window.__pqPush=function(){if(srvOn)srvSync();};
-setInterval(function(){if(srvOn&&!document.hidden)srvSync();},8000);
-$('srvgo').onclick=function(){srvKey=$('srvkey').value.trim();try{localStorage.setItem('petrio-key',srvKey)}catch(e){}srvSync();};
-fetch('/api/health').then(function(r){return r.json()}).then(function(j){
-  if(j&&j.app==='petrio-quests'){srvOn=true;$('srvbox').hidden=false;
-    if(srvKey)srvSync();else{srvMsg('Enter your admin access key to sync',true);readyRes();setTab('s');}}
-  else readyRes();}).catch(function(){readyRes();});
 function setTab(tb){[].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id==='tab-'+tb)});
   [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===tb)});
   ev('pq-tab',{tab:tb==='h'?'hero':tb});window.scrollTo(0,0);}
@@ -3359,7 +3321,6 @@ const MED={player:{gold:0,name:'Hero'},ownedBiomes:['grass','keep'],equippedBiom
   appearance:{hairStyle:'long',hairColor:'#5a3a22',facialHair:'beard',topStyle:'tunic',topColor:'#8c1f2b',pantsColor:'#3a2a1c',shoesColor:'#4a3320'}};
 let av=null;
 try{
-  await Promise.race([window.__pqReady||Promise.resolve(),new Promise(r=>setTimeout(r,3500))]);
   let saved=null;try{saved=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
   if(saved&&saved.environment&&saved.environment.timeOfDay==='day'&&saved.environment.weather==='clear')saved.environment={timeOfDay:'sunset',weather:'fireflies'};
   const pq=window.__pq||{level:1,xp:0,streak:0};
@@ -3381,10 +3342,7 @@ try{
   window.addEventListener('pq-task',e=>{try{
     if(live())av.triggerEvent('taskComplete',{message:'+'+e.detail.xp+' XP, +'+e.detail.xp*2+' G'});
     av.addGold(e.detail.xp*2);}catch(err){console.error(err)}});
-  let lastAv=JSON.stringify(init);
-  av.on('stateChange',s=>{const j=JSON.stringify(s);try{localStorage.setItem(AK,j)}catch(e){}
-    if(j!==lastAv){lastAv=j;const u=Date.now();try{localStorage.setItem('petrio-avatar-u',String(u))}catch(e){}window.__pqAv={state:s,u:u,dirty:true};if(window.__pqPush)window.__pqPush();}
-    applySky();renderShop();});
+  av.on('stateChange',s=>{try{localStorage.setItem(AK,JSON.stringify(s))}catch(e){}applySky();renderShop();});
   let tab='outfit';
   const TABS=[['outfit','Outfits'],['weapon','Weapons'],['pet','Hounds'],['biome','Realms'],['backSlot','Back'],['sky','Sky']];
   const TODS=[['day','Day'],['sunset','Dusk'],['night','Night'],['auto','Auto']],WS=[['clear','Clear'],['rain','Rain'],['snow','Snow'],['fireflies','Fireflies']];
