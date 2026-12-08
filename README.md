@@ -1,63 +1,132 @@
 # Petrio Quests
 
-A lightweight, standalone quest and routine companion for the Petrio ecosystem.
+Petrio Quests is a small self-hosted quest and routine companion. It keeps the existing pixel-art game and adds a shared SQLite-backed task API for Alfie, Petrio OS and Atlas. It runs as one Docker container and uses only Python's standard library at runtime.
 
-## Current app
+## Install on a Linux host / Proxmox container
 
-The original single-page application is preserved in `index.html`. It includes daily quests, difficulty levels, XP and progression, streak bonuses, gold and rewards, quest history, and a customisable voxel hero.
-
-## Lightweight API foundation
-
-A dependency-free Node.js API is now included:
-
-- `GET /api/v1/health` — service health.
-- `GET /api/v1/quests?from=YYYY-MM-DD&to=YYYY-MM-DD` — list quests, optionally filtered by date.
-- `POST /api/v1/quests` — create a quest.
-- `PATCH /api/v1/quests/:id` — update a quest, including its status.
-- `DELETE /api/v1/quests/:id` — delete a quest.
-
-Quest status is `pending`, `active`, or `completed`. This supports Alfie proposing larger commitments for approval without making the quest model complicated. Each quest can also record its source and an optional Atlas journal reference.
-
-The API uses only Node.js built-ins (Node 20+), persists to a small JSON file, and has no database or third-party runtime dependencies.
-
-### Run the API
+Requirements: Docker Engine, Docker Compose v2, Git, OpenSSL, curl and Python 3.
 
 ```bash
-npm start
+git clone https://github.com/Bitterhabit/Petrio-Quests.git
+cd Petrio-Quests
+./install.sh
 ```
 
-By default it listens on `127.0.0.1:8782` and stores data in `./data/quests.json`.
+The installer creates `.env` with three unique API keys, creates persistent data and backup directories, builds the container and waits for its health check. Open `http://127.0.0.1:8090` on the host (or through your configured reverse proxy / tunnel).
 
-Configuration:
-- `QUESTS_HOST` — bind address (default `127.0.0.1`).
-- `QUESTS_PORT` — port (default `8782`).
-- `QUESTS_DATA_DIR` — persistent data directory (default `./data`).
-- `QUESTS_API_TOKEN` — optional bearer token for API requests.
+The admin key is in `.env` as `PQ_ADMIN_KEY`. Open the **Records** tab and enter it once to connect the game to the shared server. The browser stores this key in its local storage for subsequent syncs. Keep `.env` private and do not commit or share it.
 
-Keep the API bound to localhost unless you have configured authentication and a trusted network boundary. Do not expose an unauthenticated API to your LAN or the internet.
+### Network access
 
-### Tests
+The default binding is `127.0.0.1:8090`, which is suitable for a local reverse proxy or Cloudflare Tunnel. Point the tunnel at `http://127.0.0.1:8090`.
+
+If Alfie or Petrio OS runs in another container and needs direct LAN access, edit `.env` and set `PQ_BIND_IP=0.0.0.0`, then run `docker compose up -d`. Restrict port `8090` with your Proxmox / host firewall to trusted app containers. Do not expose the service directly to the public internet; use a trusted TLS reverse proxy or tunnel. API keys are required for all task and MCP endpoints.
+
+## Data, memory and backups
+
+- SQLite database: `./data/quests.db` (bind-mounted outside the container).
+- Backups: `./backups/` (separate bind mount).
+- Container rebuilds, image updates and host restarts do not remove either directory.
+- The server makes a SQLite-consistent backup at startup, then every 24 hours. It retains the newest seven backups plus four weekly snapshots.
+- `./backup.sh` creates an immediate manual backup using SQLite's online backup API.
+- `./update.sh` creates a backup before pulling and rebuilding.
+- `./uninstall.sh` removes the container and locally built image but deliberately keeps `.env`, `data/` and `backups/`.
+
+Tasks are archived rather than physically deleted. Their event history remains available. Task records include title, description (`notes`), date, status, XP/difficulty, recurrence metadata, creator/source, creation/completion timestamps and an optional Atlas `journal_ref`. Recurrence is stored as task metadata; automatic routine scheduling is a later feature, not part of this first deployment.
+
+The database automatically upgrades older Petrio Quests SQLite schemas in place. The startup process takes a pre-migration backup when a database already exists. Never delete `data/` when updating or reinstalling.
+
+## Updates and maintenance
 
 ```bash
-npm test
+./update.sh
+# or inspect the service
+docker compose ps
+docker compose logs -f petrio-quests
+# make an immediate backup
+./backup.sh
 ```
 
-## Current storage and integration status
+To restore, stop the service, preserve the current database, replace `data/quests.db` with a selected backup, then start the service again:
 
-The existing browser app still stores quest and avatar state in browser `localStorage`. It is not yet connected to the new API, Alfie, or Petrio OS. The API is the first foundation step; the next step is a careful adapter/migration that preserves existing browser data and game behaviour.
+```bash
+docker compose down
+cp data/quests.db data/quests.db.before-restore
+cp backups/quests-YYYYMMDD-HHMMSS.sqlite3 data/quests.db
+docker compose up -d
+```
 
-## Direction
+The installer sets the container UID/GID to the installing host user (or 10001 when run as root). If you restore data manually, make sure `data/` and `backups/` are owned by the UID/GID configured in `.env`.
 
-Keep this project deliberately focused:
+## API keys and permissions
 
-1. Preserve the existing game and its progression.
-2. Connect the interface to the small shared quest API.
-3. Let Alfie create straightforward tasks, while asking for approval before introducing larger goals or routine changes.
-4. Add only the recurring-task and routine behaviour needed for reliable day-to-day use.
-5. Connect Atlas journal references when useful.
+| Key | Permissions | Intended caller |
+|---|---|---|
+| `PQ_ADMIN_KEY` | Read, write and browser sync | Petrio Quests web app / administrator |
+| `PQ_AI_KEY` | Read and write tasks | Alfie |
+| `PQ_READ_KEY` | Read only | Petrio OS dashboard |
 
-Avoid turning Quests into a general-purpose project manager or an overloaded dashboard.
+Send keys with `Authorization: Bearer <key>`. The health endpoint is public; task data and MCP calls are not.
 
-## Development
+## HTTP API
 
-Open `index.html` in a modern browser to run the current standalone app. The API runs separately with `npm start`; no frontend build step is currently required.
+All dates use `YYYY-MM-DD`. Difficulty is `easy` (10 XP), `normal` (20 XP) or `epic` (30 XP). `notes` is the task description. `recurrence` is optional metadata such as `daily`, `weekly` or `weekdays`. `journal_ref` is an optional Atlas entry reference.
+
+| Method | Path | Permission | Purpose |
+|---|---|---|---|
+| `GET` | `/api/health` | None | Health check |
+| `GET` | `/api/summary` | Read | Progress, streak, today's quests and last 14 days |
+| `GET` | `/api/tasks` | Read | List tasks; filters: `date`, `from`, `to`, `status=open\|done` |
+| `POST` | `/api/tasks` | Write | Create a task |
+| `POST` | `/api/tasks/bulk` | Write | Create 1–50 tasks |
+| `GET` | `/api/tasks/{id}/history` | Read | Read retained task event history |
+| `PATCH` | `/api/tasks/{id}` | Write | Edit or complete a task |
+| `DELETE` | `/api/tasks/{id}` | Write | Archive a task; does not erase its record |
+| `GET` | `/api/ai/tools` | Read | JSON tool manifest for AI harnesses |
+| `POST` | `/api/sync` | Admin sync | Browser/game synchronisation |
+
+Example: Alfie creates a task:
+
+```bash
+curl -X POST http://127.0.0.1:8090/api/tasks \
+  -H "Authorization: Bearer $PQ_AI_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Book the appointment","difficulty":"normal","date":"2026-12-09","source":"alfie","journal_ref":"atlas:2026-12-08"}'
+```
+
+Example: Petrio OS reads progress:
+
+```bash
+curl -H "Authorization: Bearer $PQ_READ_KEY" \
+  http://127.0.0.1:8090/api/summary
+```
+
+The browser game checks for server changes every eight seconds. Existing browser quests, XP awards and avatar state are merged during first connection. On first sync, pre-existing local task copies are treated as migration candidates and do not overwrite an existing server record with a fabricated newer timestamp. An empty server response is not allowed to wipe non-empty local progress. While connected to the shared server, the in-game full-reset control is disabled; task deletion is an archive operation.
+
+## MCP integration
+
+The server provides MCP over HTTP at `/mcp` using `PQ_AI_KEY`. It exposes `create_quest`, `create_quests`, `list_quests`, `update_quest`, `complete_quest`, `delete_quest` and `get_progress`.
+
+Example Claude Code configuration:
+
+```bash
+claude mcp add --transport http petrio-quests http://127.0.0.1:8090/mcp \
+  --header "Authorization: Bearer $PQ_AI_KEY"
+```
+
+For an MCP client that launches a local process, use `mcp/mcp_stdio.py` and set `PQ_URL` and `PQ_KEY` in its environment. The bridge uses only Python's standard library.
+
+## Tests
+
+Run the full isolated test suite (it starts its own temporary server and database):
+
+```bash
+python3 tests/run.py
+```
+
+The runner verifies API permissions, task lifecycle and event history, recurrence and Atlas references, reset protection, MCP HTTP/stdio tools, static file serving, path traversal protection, old-schema SQLite migration and startup backups.
+
+## Notes
+
+- The app's 3D hero loads Three.js from jsDelivr and Google Fonts from Google Fonts; the core quest interface and API do not require those resources.
+- The API currently supports one self-hosted instance with static bearer keys. There is no OAuth or hosted multi-tenant account system.
