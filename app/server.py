@@ -308,11 +308,13 @@ def generate_daily(c, start=None, days=31):
             existing = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
             if existing:
                 if existing["deleted"] and not existing["done"] and template.get("active", True):
-                    stamp = now_ms()
-                    c.execute("UPDATE tasks SET title=?,xp=?,notes=?,deleted=0,u=? WHERE id=?",
-                              (template["title"], int(template.get("xp", 10)), template.get("notes", ""), stamp, tid))
-                    row = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
-                    record_event(c, tid, "restored", "daily-template", task_out(row), stamp)
+                    last = c.execute("SELECT actor FROM task_events WHERE task_id=? ORDER BY id DESC LIMIT 1", (tid,)).fetchone()
+                    if last and last["actor"] == "daily-template-pause":
+                        stamp = now_ms()
+                        c.execute("UPDATE tasks SET title=?,xp=?,notes=?,deleted=0,u=? WHERE id=?",
+                                  (template["title"], int(template.get("xp", 10)), template.get("notes", ""), stamp, tid))
+                        row = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+                        record_event(c, tid, "restored", "daily-template", task_out(row), stamp)
                 continue
             stamp = now_ms()
             c.execute("""INSERT INTO tasks(id,title,date,xp,done,notes,src,u,created_at,completed_at,recurrence,journal_ref)
@@ -805,6 +807,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not found:
                     raise ApiError(404, "Template not found")
                 if method == "DELETE":
+                    stamp = now_ms()
+                    future = c.execute("SELECT * FROM tasks WHERE recurrence=? AND date>? AND done=0 AND deleted=0",
+                                       ("daily-template:" + tm.group(1), today())).fetchall()
+                    for task in future:
+                        record_event(c, task["id"], "archived", "daily-template-pause", task_out(task), stamp)
+                        c.execute("UPDATE tasks SET deleted=1,u=? WHERE id=?", (stamp, task["id"]))
                     kv_set(c, "daily_templates", [x for x in items if x["id"] != tm.group(1)])
                     return 200, {"ok": True, "archived": tm.group(1)}
                 update = clean_template(dict(found, **self._body()))
