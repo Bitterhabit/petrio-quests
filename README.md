@@ -66,7 +66,7 @@ The installer sets the container UID/GID to the installing host user (or 10001 w
 
 | Key | Permissions | Intended caller |
 |---|---|---|
-| `PQ_ADMIN_KEY` | Read, write and browser sync | Petrio Quests web app / administrator |
+| `PQ_ADMIN_KEY` | Read, write and sync | Trusted administrator / compatibility |
 | `PQ_AI_KEY` | Read and write tasks | Alfie |
 | `PQ_READ_KEY` | Read only | Petrio OS dashboard |
 
