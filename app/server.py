@@ -767,15 +767,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/auth/login" and method == "POST":
             b = self._body()
             username, password, ip = str(b.get("username", "")).strip(), str(b.get("password", "")), self.client_address[0]
+            locked, valid = False, False
             with db() as c:
-                if login_locked(c, ip):
-                    raise ApiError(429, "Too many attempts. Try again in 15 minutes.")
-                account = owner_account(c)
-                valid = bool(account and hmac.compare_digest(username.encode(), account["username"].encode()) and password_matches(password, account))
-                if not valid:
-                    record_login_failure(c, ip)
-                    raise ApiError(401, "Username or password is incorrect")
-                clear_login_failures(c, ip)
+                locked = login_locked(c, ip)
+                if not locked:
+                    account = owner_account(c)
+                    valid = bool(account and hmac.compare_digest(username.encode(), account["username"].encode()) and password_matches(password, account))
+                    if valid:
+                        clear_login_failures(c, ip)
+                    else:
+                        record_login_failure(c, ip)
+            if locked:
+                raise ApiError(429, "Too many attempts. Try again in 15 minutes.")
+            if not valid:
+                raise ApiError(401, "Username or password is incorrect")
             issue_session(self, username)
             return 200, {"ok": True, "username": username}
         if path == "/api/auth/logout" and method == "POST":
