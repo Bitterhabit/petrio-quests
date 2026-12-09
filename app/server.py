@@ -69,6 +69,8 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL,
             event TEXT NOT NULL, at INTEGER NOT NULL, actor TEXT NOT NULL DEFAULT 'system',
             snapshot TEXT NOT NULL DEFAULT '{}');
+        CREATE TABLE IF NOT EXISTS pq_sessions(token_hash TEXT PRIMARY KEY, username TEXT NOT NULL, expires INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS pq_login_attempts(ip TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, window_start INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0);
         """)
         # Upgrade databases created by earlier Petrio Quests versions in place.
         cols = {r[1] for r in c.execute("PRAGMA table_info(tasks)")}
@@ -192,6 +194,152 @@ def kv_get(c, k, default=None):
 
 def kv_set(c, k, v):
     c.execute("INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (k, json.dumps(v)))
+
+
+
+
+# ---------- owner account and browser sessions ----------
+SESSION_COOKIE = "pq_session"
+SESSION_SECONDS = 30 * 24 * 60 * 60
+PBKDF2_ITERATIONS = 310000
+
+
+def owner_account(c):
+    return kv_get(c, "owner_account")
+
+
+def password_record(password):
+    import base64, hashlib
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, PBKDF2_ITERATIONS)
+    return {"salt": base64.b64encode(salt).decode(), "password_hash": base64.b64encode(digest).decode(),
+            "iterations": PBKDF2_ITERATIONS}
+
+
+def password_matches(password, account):
+    import base64, hashlib
+    try:
+        salt = base64.b64decode(account["salt"])
+        expected = base64.b64decode(account["password_hash"])
+        actual = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, int(account.get("iterations", PBKDF2_ITERATIONS)))
+        return hmac.compare_digest(actual, expected)
+    except Exception:
+        return False
+
+
+def issue_session(handler, username):
+    import hashlib
+    token = secrets.token_urlsafe(32)
+    expiry = int(datetime.now().timestamp()) + SESSION_SECONDS
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    with db() as c:
+        c.execute("INSERT INTO pq_sessions(token_hash,username,expires) VALUES(?,?,?)", (digest, username, expiry))
+    secure = "; Secure" if handler.headers.get("X-Forwarded-Proto", "").lower() == "https" or os.getenv("PQ_COOKIE_SECURE", "").lower() == "true" else ""
+    handler._cookie_header = "%s=%s; HttpOnly; SameSite=Lax; Path=/; Max-Age=%s%s" % (SESSION_COOKIE, token, SESSION_SECONDS, secure)
+
+
+def session_user(handler):
+    import hashlib
+    token = ""
+    for part in handler.headers.get("Cookie", "").split(";"):
+        name, sep, value = part.strip().partition("=")
+        if name == SESSION_COOKIE and sep:
+            token = value
+            break
+    if not token:
+        return None
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    with db() as c:
+        row = c.execute("SELECT username,expires FROM pq_sessions WHERE token_hash=?", (digest,)).fetchone()
+        if not row:
+            return None
+        if row["expires"] <= int(datetime.now().timestamp()):
+            c.execute("DELETE FROM pq_sessions WHERE token_hash=?", (digest,))
+            return None
+        return row["username"]
+
+
+def revoke_session(handler):
+    import hashlib
+    for part in handler.headers.get("Cookie", "").split(";"):
+        name, sep, value = part.strip().partition("=")
+        if name == SESSION_COOKIE and sep:
+            digest = hashlib.sha256(value.encode()).hexdigest()
+            with db() as c:
+                c.execute("DELETE FROM pq_sessions WHERE token_hash=?", (digest,))
+            break
+    secure = "; Secure" if handler.headers.get("X-Forwarded-Proto", "").lower() == "https" or os.getenv("PQ_COOKIE_SECURE", "").lower() == "true" else ""
+    handler._cookie_header = "%s=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0%s" % (SESSION_COOKIE, secure)
+
+
+def login_locked(c, ip):
+    row = c.execute("SELECT locked_until FROM pq_login_attempts WHERE ip=?", (ip,)).fetchone()
+    return bool(row and row["locked_until"] > int(datetime.now().timestamp()))
+
+
+def record_login_failure(c, ip):
+    now = int(datetime.now().timestamp())
+    row = c.execute("SELECT failures,window_start FROM pq_login_attempts WHERE ip=?", (ip,)).fetchone()
+    failures, start = (1, now) if not row or now - row["window_start"] > 900 else (row["failures"] + 1, row["window_start"])
+    locked = now + 900 if failures >= 5 else 0
+    c.execute("INSERT INTO pq_login_attempts(ip,failures,window_start,locked_until) VALUES(?,?,?,?) "
+              "ON CONFLICT(ip) DO UPDATE SET failures=excluded.failures,window_start=excluded.window_start,locked_until=excluded.locked_until",
+              (ip, failures, start, locked))
+
+
+def clear_login_failures(c, ip):
+    c.execute("DELETE FROM pq_login_attempts WHERE ip=?", (ip,))
+
+
+# ---------- daily quest templates ----------
+def daily_templates(c):
+    return kv_get(c, "daily_templates", []) or []
+
+
+def generate_daily(c, start=None, days=31):
+    start_date = datetime.strptime(start or today(), "%Y-%m-%d").date()
+    made = 0
+    for offset in range(max(1, min(int(days), 62))):
+        day = start_date + timedelta(days=offset)
+        for template in daily_templates(c):
+            if not template.get("active", True) or day.weekday() not in template.get("weekdays", []):
+                continue
+            tid = "d-%s-%s" % (template["id"], day.isoformat())
+            existing = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+            if existing:
+                if existing["deleted"] and not existing["done"] and template.get("active", True):
+                    stamp = now_ms()
+                    c.execute("UPDATE tasks SET title=?,xp=?,notes=?,deleted=0,u=? WHERE id=?",
+                              (template["title"], int(template.get("xp", 10)), template.get("notes", ""), stamp, tid))
+                    row = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+                    record_event(c, tid, "restored", "daily-template", task_out(row), stamp)
+                continue
+            stamp = now_ms()
+            c.execute("""INSERT INTO tasks(id,title,date,xp,done,notes,src,u,created_at,completed_at,recurrence,journal_ref)
+                         VALUES(?,?,?,?,0,?,?,?, ?,NULL,?,?)""",
+                      (tid, template["title"], day.isoformat(), int(template.get("xp", 10)),
+                       template.get("notes", ""), "daily-template", stamp, stamp,
+                       "daily-template:" + template["id"], ""))
+            row = c.execute("SELECT * FROM tasks WHERE id=?", (tid,)).fetchone()
+            record_event(c, tid, "created", "daily-template", task_out(row), stamp)
+            made += 1
+    return made
+
+
+def clean_template(body):
+    if not isinstance(body, dict):
+        raise ApiError(400, "Template must be a JSON object")
+    title = str(body.get("title", "")).strip()
+    if not title or len(title) > 120:
+        raise ApiError(400, "Title is required (1-120 characters)")
+    xp = body.get("xp", 10)
+    if xp not in (10, 20, 30):
+        raise ApiError(400, "XP must be 10, 20 or 30")
+    weekdays = body.get("weekdays", list(range(7)))
+    if not isinstance(weekdays, list) or not weekdays or any(type(x) is not int or x not in range(7) for x in weekdays):
+        raise ApiError(400, "Choose at least one weekday (0=Monday through 6=Sunday)")
+    return {"title": title, "notes": str(body.get("notes", ""))[:2000], "xp": xp,
+            "weekdays": sorted(set(weekdays)), "active": bool(body.get("active", True))}
 
 
 # ---------- progress maths (matches the web app) ----------
@@ -537,6 +685,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
         if ctype == "application/json":
             self.send_header("Cache-Control", "no-store")
+        if getattr(self, "_cookie_header", None):
+            self.send_header("Set-Cookie", self._cookie_header)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -593,11 +743,93 @@ class Handler(BaseHTTPRequestHandler):
         return v
 
     def _api(self, method, path, q):
+        if path == "/api/auth/status" and method == "GET":
+            with db() as c:
+                account = owner_account(c)
+            user = session_user(self)
+            return 200, {"setup_required": account is None, "authenticated": bool(user), "username": user or ""}
+        if path == "/api/auth/setup" and method == "POST":
+            b = self._body()
+            username, password = str(b.get("username", "")).strip(), str(b.get("password", ""))
+            if not re.match(r"^[A-Za-z0-9_.-]{3,32}$", username):
+                raise ApiError(400, "Username must be 3-32 letters, numbers, dots, underscores or hyphens")
+            if len(password) < 12 or len(password) > 256:
+                raise ApiError(400, "Password must be 12-256 characters")
+            with db() as c:
+                if owner_account(c) is not None:
+                    raise ApiError(409, "Owner account has already been created")
+                record = password_record(password)
+                record["username"] = username
+                kv_set(c, "owner_account", record)
+            issue_session(self, username)
+            return 201, {"ok": True, "username": username}
+        if path == "/api/auth/login" and method == "POST":
+            b = self._body()
+            username, password, ip = str(b.get("username", "")).strip(), str(b.get("password", "")), self.client_address[0]
+            with db() as c:
+                if login_locked(c, ip):
+                    raise ApiError(429, "Too many attempts. Try again in 15 minutes.")
+                account = owner_account(c)
+                valid = bool(account and hmac.compare_digest(username.encode(), account["username"].encode()) and password_matches(password, account))
+                if not valid:
+                    record_login_failure(c, ip)
+                    raise ApiError(401, "Username or password is incorrect")
+                clear_login_failures(c, ip)
+            issue_session(self, username)
+            return 200, {"ok": True, "username": username}
+        if path == "/api/auth/logout" and method == "POST":
+            revoke_session(self)
+            return 200, {"ok": True}
+        if path == "/api/daily-templates":
+            if not session_user(self):
+                raise ApiError(401, "Owner login required")
+            if method == "GET":
+                with db() as c:
+                    return 200, {"templates": daily_templates(c)}
+            if method == "POST":
+                body = clean_template(self._body())
+                body["id"] = uuid.uuid4().hex[:12]
+                with db() as c:
+                    items = daily_templates(c)
+                    items.append(body)
+                    kv_set(c, "daily_templates", items)
+                    generate_daily(c)
+                return 201, body
+        tm = re.match(r"^/api/daily-templates/([A-Za-z0-9_-]{1,40})$", path)
+        if tm and method in ("PATCH", "DELETE"):
+            if not session_user(self):
+                raise ApiError(401, "Owner login required")
+            with db() as c:
+                items = daily_templates(c)
+                found = next((x for x in items if x["id"] == tm.group(1)), None)
+                if not found:
+                    raise ApiError(404, "Template not found")
+                if method == "DELETE":
+                    kv_set(c, "daily_templates", [x for x in items if x["id"] != tm.group(1)])
+                    return 200, {"ok": True, "archived": tm.group(1)}
+                update = clean_template(dict(found, **self._body()))
+                found.update(update)
+                kv_set(c, "daily_templates", items)
+                stamp = now_ms()
+                future = c.execute("SELECT * FROM tasks WHERE recurrence=? AND date>? AND done=0 AND deleted=0",
+                                   ("daily-template:" + found["id"], today())).fetchall()
+                for task in future:
+                    if not found["active"]:
+                        record_event(c, task["id"], "archived", "daily-template-pause", task_out(task), stamp)
+                        c.execute("UPDATE tasks SET deleted=1,u=? WHERE id=?", (stamp, task["id"]))
+                    else:
+                        c.execute("UPDATE tasks SET title=?,xp=?,notes=?,u=? WHERE id=?",
+                                  (found["title"], found["xp"], found["notes"], stamp, task["id"]))
+                        updated = c.execute("SELECT * FROM tasks WHERE id=?", (task["id"],)).fetchone()
+                        record_event(c, task["id"], "updated", "daily-template", task_out(updated), stamp)
+                generate_daily(c)
+                return 200, found
         if path == "/api/health" and method == "GET":
             return 200, {"ok": True, "app": "petrio-quests", "time": datetime.now(TZ).isoformat(timespec="seconds")}
         if path == "/api/summary" and method == "GET":
             self._auth("read")
             with db() as c:
+                generate_daily(c)
                 return 200, summary(c)
         if path == "/api/ai/tools" and method == "GET":
             self._auth("read")
@@ -605,6 +837,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/tasks" and method == "GET":
             self._auth("read")
             with db() as c:
+                start = (q.get("from") or q.get("date") or [today()])[0]
+                generate_daily(c, start, 31)
                 return 200, query_tasks(c, lambda k: (q.get(k) or [None])[0])
         if path == "/api/tasks" and method == "POST":
             self._auth("write")
@@ -629,9 +863,14 @@ class Handler(BaseHTTPRequestHandler):
                     return 200, delete_task(c, m.group(1))
                 return 200, update_task(c, m.group(1), self._body(), "api")
         if path == "/api/sync" and method == "POST":
-            self._auth("sync")
+            try:
+                self._auth("sync")
+            except ApiError as error:
+                if error.status != 401 or not session_user(self):
+                    raise
             b = self._body()
             with db() as c:
+                generate_daily(c)
                 return 200, do_sync(c, b)
         raise ApiError(404, "No such endpoint")
 
@@ -646,6 +885,8 @@ class Handler(BaseHTTPRequestHandler):
             if method not in ("GET", "HEAD"):
                 raise ApiError(405, "Method not allowed")
             rel = unquote(u.path).lstrip("/") or "index.html"
+            if rel == "index.html" and not session_user(self):
+                rel = "login.html"
             fp = os.path.realpath(os.path.join(STATIC, rel))
             if not fp.startswith(os.path.realpath(STATIC) + os.sep) or not os.path.isfile(fp):
                 raise ApiError(404, "Not found")

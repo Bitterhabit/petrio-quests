@@ -14,13 +14,15 @@ cd Petrio-Quests
 
 The installer creates `.env` with three unique API keys, creates persistent data and backup directories, builds the container and waits for its health check. Open `http://127.0.0.1:8090` on the host (or through your configured reverse proxy / tunnel).
 
-The admin key is in `.env` as `PQ_ADMIN_KEY`. Open the **Records** tab and enter it once to connect the game to the shared server. The browser stores this key in its local storage for subsequent syncs. Keep `.env` private and do not commit or share it.
+On first visit, create your single-owner username and password. Later visits use the themed Petrio Quests login screen. The browser uses a secure, HttpOnly session cookie; it does not store an API key. Sign out from the **Records** tab. Passwords are salted and hashed with PBKDF2-SHA256, sessions expire after 30 days, and repeated failed logins trigger a temporary lockout.
+
+The admin key remains in `.env` as `PQ_ADMIN_KEY` for trusted API administration and compatibility. Alfie and Petrio OS continue to use their separate scoped keys. Keep `.env` private and do not commit or share it.
 
 ### Network access
 
 The default binding is `127.0.0.1:8090`, which is suitable for a local reverse proxy or Cloudflare Tunnel. Point the tunnel at `http://127.0.0.1:8090`.
 
-If Alfie or Petrio OS runs in another container and needs direct LAN access, edit `.env` and set `PQ_BIND_IP=0.0.0.0`, then run `docker compose up -d`. Restrict port `8090` with your Proxmox / host firewall to trusted app containers. Do not expose the service directly to the public internet; use a trusted TLS reverse proxy or tunnel. API keys are required for all task and MCP endpoints.
+If Alfie or Petrio OS runs in another container and needs direct LAN access, edit `.env` and set `PQ_BIND_IP=0.0.0.0`, then run `docker compose up -d`. Restrict port `8090` with your Proxmox / host firewall to trusted app containers. Use a trusted TLS reverse proxy or tunnel for public access. The browser UI requires its owner login; integrations use their scoped API keys. Keep API keys private and restrict direct network access to trusted services.
 
 ## Data, memory and backups
 
@@ -32,7 +34,9 @@ If Alfie or Petrio OS runs in another container and needs direct LAN access, edi
 - `./update.sh` creates a backup before pulling and rebuilding.
 - `./uninstall.sh` removes the container and locally built image but deliberately keeps `.env`, `data/` and `backups/`.
 
-Tasks are archived rather than physically deleted. Their event history remains available. Task records include title, description (`notes`), date, status, XP/difficulty, recurrence metadata, creator/source, creation/completion timestamps and an optional Atlas `journal_ref`. Recurrence is stored as task metadata; automatic routine scheduling is a later feature, not part of this first deployment.
+Tasks are archived rather than physically deleted. Their event history remains available. Task records include title, description (`notes`), date, status, XP/difficulty, recurrence metadata, creator/source, creation/completion timestamps and an optional Atlas `journal_ref`.
+
+Daily quest templates are managed in **Records → Daily quest templates**. Choose a title, XP value and one or more weekdays. Petrio Quests generates separate dated quests for the next 31 days, using stable IDs so restarts and repeated syncs cannot create duplicates. Pausing a template stops future generation; existing quests and completion history remain. Editing a template affects future generated quests, not existing dated quests. Archiving a template also preserves existing quests.
 
 The database automatically upgrades older Petrio Quests SQLite schemas in place. The startup process takes a pre-migration backup when a database already exists. Never delete `data/` when updating or reinstalling.
 
@@ -83,7 +87,15 @@ All dates use `YYYY-MM-DD`. Difficulty is `easy` (10 XP), `normal` (20 XP) or `e
 | `PATCH` | `/api/tasks/{id}` | Write | Edit or complete a task |
 | `DELETE` | `/api/tasks/{id}` | Write | Archive a task; does not erase its record |
 | `GET` | `/api/ai/tools` | Read | JSON tool manifest for AI harnesses |
-| `POST` | `/api/sync` | Admin sync | Browser/game synchronisation |
+| `POST` | `/api/sync` | Owner session or Admin sync key | Browser/game synchronisation |
+| `GET` | `/api/auth/status` | None | First-run and login status |
+| `POST` | `/api/auth/setup` | None, once only | Create the owner account |
+| `POST` | `/api/auth/login` | None | Create an owner session |
+| `POST` | `/api/auth/logout` | Owner session | End the browser session |
+| `GET` | `/api/daily-templates` | Owner session | List routine templates |
+| `POST` | `/api/daily-templates` | Owner session | Create a daily template |
+| `PATCH` | `/api/daily-templates/{id}` | Owner session | Edit or pause a template |
+| `DELETE` | `/api/daily-templates/{id}` | Owner session | Archive a template |
 
 Example: Alfie creates a task:
 
@@ -129,4 +141,5 @@ The runner verifies API permissions, task lifecycle and event history, recurrenc
 ## Notes
 
 - The app's 3D hero loads Three.js from jsDelivr and Google Fonts from Google Fonts; the core quest interface and API do not require those resources.
-- The API currently supports one self-hosted instance with static bearer keys. There is no OAuth or hosted multi-tenant account system.
+- The app is designed for one owner per self-hosted instance. It is not a hosted multi-tenant account system.
+- Notifications and proactive reminders are intentionally deferred beyond V1.

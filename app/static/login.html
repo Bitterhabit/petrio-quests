@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171323">
+<title>Petrio Quests · Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#0c0906,#1c1510 50%,#1c1510);color:#f1e4c3;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,440px);background:#2b2118;border:3px solid #000;box-shadow:0 0 0 2px #e0b341,8px 10px 0 #000;padding:26px;text-align:center}
+h1{font-family:MedievalSharp,serif;color:#e0b341;font-size:32px;margin:0 0 6px}h2{font-family:MedievalSharp,serif;color:#f1e4c3;font-size:22px;margin:0 0 12px}
+p{color:#b39b74;line-height:1.5;font-size:14px}
+input{display:block;width:100%;margin:12px 0;padding:13px;background:#3b2d20;border:2px solid #6b5236;color:#f1e4c3;font-size:16px;border-radius:2px}
+button{width:100%;padding:13px;margin-top:10px;background:#3b2d20;border:2px solid #000;box-shadow:inset 0 -4px 0 #1c1510;color:#fff3d6;font:20px MedievalSharp,serif;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.error{min-height:22px;color:#fca5a5;font-size:13px}small{color:#8f829f}
+</style>
+</head>
+<body>
+<main>
+<h1>PETRIO QUESTS</h1>
+<h2 id="heading">Welcome back, adventurer</h2>
+<p id="intro">Sign in to continue your quest.</p>
+<form id="login-form">
+<input id="username" name="username" autocomplete="username" maxlength="32" placeholder="Username" required>
+<input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="12" maxlength="256" required>
+<button id="submit" type="submit">Enter the realm</button>
+</form>
+<div class="error" id="error" role="alert"></div>
+<small>Your quests, XP and progress are stored on your own server.</small>
+</main>
+<script>
+(function(){
+var setup=false,form=document.getElementById('login-form'),button=document.getElementById('submit');
+fetch('/api/auth/status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(s){
+ if(s.authenticated){location.replace('/');return;}
+ setup=!!s.setup_required;
+ if(setup){document.getElementById('heading').textContent='Create your adventurer';
+ document.getElementById('intro').textContent='First time here? Create your private owner account. There is no public registration.';
+ button.textContent='Create account';document.getElementById('password').setAttribute('autocomplete','new-password');
+ document.getElementById('password').setAttribute('minlength','12');}
+}).catch(function(){document.getElementById('error').textContent='Could not reach the quest server. Please refresh.';});
+form.addEventListener('submit',function(e){
+ e.preventDefault();var username=document.getElementById('username').value.trim(),password=document.getElementById('password').value;
+ button.disabled=true;document.getElementById('error').textContent='';
+ fetch(setup?'/api/auth/setup':'/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:username,password:password})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Sign in failed');return j;});})
+ .then(function(){location.replace('/');})
+ .catch(function(err){document.getElementById('error').textContent=err.message;button.disabled=false;});
+});
+})();
+</script>
+</body>
+</html>

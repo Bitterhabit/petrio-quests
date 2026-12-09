@@ -107,6 +107,18 @@ body.av .title{left:14px}
 #tabs button.on{background:var(--violet);color:#fff3d6;box-shadow:inset 0 0 0 3px var(--gold)}
 @media(max-width:440px){body{font-size:20px}.title h1{font-size:24px}.bubble{max-width:58%;font-size:19px}}
 @media(prefers-reduced-motion:reduce){.tw,.bob{animation:none}*{transition:none!important}}
+
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 25%,#30234a 0%,#171323 62%,#0b0910 100%)}
+.auth-card{width:min(100%,440px);background:var(--panel);border:3px solid #000;box-shadow:0 0 0 2px var(--gold),8px 10px 0 #000;padding:24px;text-align:center}
+.auth-card h1{font-family:'MedievalSharp',serif;color:var(--gold);font-size:30px;margin:0 0 8px}
+.auth-card p{color:var(--dim);line-height:1.5}
+.auth-card input{display:block;width:100%;box-sizing:border-box;margin:12px 0;background:var(--p2);border:2px solid var(--line);color:var(--text);padding:12px;font:18px 'MedievalSharp',serif}
+.auth-card button{width:100%;margin-top:8px}
+.auth-error{min-height:24px;color:#fca5a5}
+.daily-days{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.daily-days label{display:flex;align-items:center;gap:4px;color:var(--dim);font-size:15px}
+.daily-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:9px 0;flex-wrap:wrap}
+.daily-item .actions{display:flex;gap:5px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -176,7 +188,18 @@ body.av .title{left:14px}
   <div id="tab-s" class="panel">
     <div class="box" id="srvbox" hidden>
       <div class="lbl">Petrio server: <span id="srvst">checking...</span></div>
-      <div class="add" id="srvkeyrow" style="margin-top:8px" hidden><input id="srvkey" type="password" placeholder="Admin access key" autocomplete="off" aria-label="Access key"><button class="btn" id="srvgo">Connect</button></div>
+      <button class="btn g" id="logout" style="margin-top:8px">Sign out</button>
+    </div>
+    <div class="box" id="daily-box">
+      <div class="lbl">Daily quest templates</div>
+      <p class="lbl">Create a routine once. Petrio Quests will prepare each day's quest automatically.</p>
+      <div class="add"><input id="daily-title" maxlength="120" placeholder="e.g. Walk Millie" aria-label="Daily quest title"><select id="daily-xp" class="btn" aria-label="Daily quest difficulty"><option value="10">Squire · 10 XP</option><option value="20">Knight · 20 XP</option><option value="30">Dragon · 30 XP</option></select></div>
+      <div class="daily-days" id="daily-days">
+        <label><input type="checkbox" value="0" checked>Mon</label><label><input type="checkbox" value="1" checked>Tue</label><label><input type="checkbox" value="2" checked>Wed</label><label><input type="checkbox" value="3" checked>Thu</label><label><input type="checkbox" value="4" checked>Fri</label><label><input type="checkbox" value="5" checked>Sat</label><label><input type="checkbox" value="6" checked>Sun</label>
+      </div>
+      <button class="btn" id="daily-add">Create daily template</button>
+      <div id="daily-status" class="lbl" role="status" style="margin-top:8px"></div>
+      <div id="daily-list"></div>
     </div>
     <div class="box">
       <div class="lbl">Last 14 days. Gold bars mean every quest was cleared. Tap one to open it.</div>
@@ -311,8 +334,8 @@ $('t2').onclick=function(){fakeStreak(2)};
 $('t3').onclick=function(){fakeStreak(6)};
 var armed=false;$('t4').onclick=function(){if(srvOn){toast('Shared quest history is protected. A full reset is disabled while connected to the server.');return;}if(!armed){armed=true;$('t4').textContent='Tap again to confirm';setTimeout(function(){armed=false;$('t4').textContent='Reset everything'},3000);return;}
   S={days:{},awards:[]};save();armed=false;$('t4').textContent='Reset everything';sel=key(new Date());render();};
-var SNAP={},srvOn=false,srvKey='',syncBusy=false,syncAgain=false,readyRes;
-try{srvKey=localStorage.getItem('petrio-key')||''}catch(e){}
+var SNAP={},srvOn=false,syncBusy=false,syncAgain=false,readyRes;
+try{localStorage.removeItem('petrio-key')}catch(e){}
 window.__pqReady=new Promise(function(r){readyRes=r;});
 function srvMsg(m,ask){var e=$('srvst');if(e)e.textContent=m;if($('srvkeyrow'))$('srvkeyrow').hidden=!ask;}
 function snapSig(dk,x){return dk+'|'+x.t+'|'+(x.x||10)+'|'+(x.d?1:0);}
@@ -326,13 +349,13 @@ function applyServer(r){var before=JSON.stringify(S.days)+JSON.stringify(S.award
   try{localStorage.setItem(KEY,JSON.stringify(S));
     if(r.avatar&&r.avatar.state&&r.avatar.u>(+localStorage.getItem('petrio-avatar-u')||0)){localStorage.setItem('petrio-avatar-v2',JSON.stringify(r.avatar.state));localStorage.setItem('petrio-avatar-u',String(r.avatar.u));}}catch(e){}
   return before!==JSON.stringify(S.days)+JSON.stringify(S.awards);}
-function srvSync(){if(!srvOn||!srvKey)return Promise.resolve();
+function srvSync(){if(!srvOn)return Promise.resolve();
   if(syncBusy){syncAgain=true;return Promise.resolve();}
   syncBusy=true;var c=collect(),av=window.__pqAv,body={tasks:c.tasks,deleted:c.deleted,awards:S.awards};
   if(av&&av.dirty){body.avatar=av.state;body.avatar_u=av.u;}
   delete body.reset;
-  return fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+srvKey},body:JSON.stringify(body)})
-    .then(function(res){if(res.status===401||res.status===403){srvMsg('Access key rejected, try again',true);throw new Error('auth');}if(!res.ok)throw new Error('sync');return res.json();})
+  return fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)})
+    .then(function(res){if(res.status===401){srvMsg('Your session has expired. Please sign in again.',false);throw new Error('auth');}if(res.status===403){srvMsg('Access denied.',false);throw new Error('auth');}if(!res.ok)throw new Error('sync');return res.json();})
     .then(function(r){if(av&&body.avatar)av.dirty=false;
       if(syncAgain){syncAgain=false;return;}
       var localCount=Object.keys(S.days).reduce(function(n,k){return n+S.days[k].length;},0);
@@ -343,12 +366,38 @@ function srvSync(){if(!srvOn||!srvKey)return Promise.resolve();
     .then(function(){syncBusy=false;readyRes();if(syncAgain){syncAgain=false;srvSync();}});}
 window.__pqPush=function(){if(srvOn)srvSync();};
 setInterval(function(){if(srvOn&&!document.hidden)srvSync();},8000);
-$('srvgo').onclick=function(){srvKey=$('srvkey').value.trim();try{localStorage.setItem('petrio-key',srvKey)}catch(e){}srvSync();};
-fetch('/api/health').then(function(r){return r.json()}).then(function(j){
-  if(j&&j.app==='petrio-quests'){srvOn=true;$('srvbox').hidden=false;
-    if(srvKey)srvSync();else{srvMsg('Enter your admin access key to sync',true);readyRes();setTab('s');}}
-  else readyRes();}).catch(function(){readyRes();});
-function setTab(tb){[].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id==='tab-'+tb)});
+$('logout').onclick=function(){fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).then(function(){location.reload();});};
+function loadTemplates(){fetch('/api/daily-templates',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('Unable to load templates');return r.json();}).then(function(j){
+  var list=$('daily-list');list.textContent='';
+  (j.templates||[]).forEach(function(t){var row=document.createElement('div');row.className='daily-item';
+    var info=document.createElement('span');var names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];info.textContent=t.title+' · '+t.xp+' XP · '+t.weekdays.map(function(d){return names[d];}).join(', ')+(t.active?'':' · Paused');row.appendChild(info);
+    var actions=document.createElement('span');actions.className='actions';
+    [['Edit','edit'],[t.active?'Pause':'Resume','toggle'],['Archive','delete']].forEach(function(a){var b=document.createElement('button');b.className='btn g';b.textContent=a[0];b.onclick=function(){templateAction(t,a[1]);};actions.appendChild(b);});
+    row.appendChild(actions);list.appendChild(row);
+  });
+}).catch(function(e){$('daily-status').textContent=e.message;});}
+function templateAction(t,action){
+  if(action==='delete'){if(!confirm('Archive this daily template? Existing quests and history will remain.'))return;
+    fetch('/api/daily-templates/'+t.id,{method:'DELETE',credentials:'same-origin'}).then(loadTemplates);return;}
+  var body={title:t.title,notes:t.notes||'',xp:t.xp,weekdays:t.weekdays,active:action==='toggle'?!t.active:t.active};
+  if(action==='edit'){var title=prompt('Edit daily quest title',t.title);if(title===null)return;body.title=title;}
+  fetch('/api/daily-templates/'+t.id,{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('Could not update template');return r.json();}).then(function(){loadTemplates();srvSync();}).catch(function(e){$('daily-status').textContent=e.message;});
+}
+$('daily-add').onclick=function(){var title=$('daily-title').value.trim(),days=[].slice.call($('daily-days').querySelectorAll('input:checked')).map(function(x){return +x.value;});
+  if(!title||!days.length){$('daily-status').textContent='Add a title and choose at least one day.';return;}
+  fetch('/api/daily-templates',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({title:title,xp:+$('daily-xp').value,weekdays:days})})
+    .then(function(r){if(!r.ok)return r.json().then(function(j){throw new Error(j.error||'Could not create template');});return r.json();})
+    .then(function(){ $('daily-title').value='';$('daily-status').textContent='Template saved. Daily quests are ready.';loadTemplates();return srvSync();})
+    .catch(function(e){$('daily-status').textContent=e.message;});
+};
+fetch('/api/auth/status',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(a){
+  if(!a.authenticated){location.replace('/');return;}
+  return fetch('/api/health').then(function(r){return r.json();});
+}).then(function(j){
+  if(j&&j.app==='petrio-quests'){srvOn=true;$('srvbox').hidden=false;srvMsg('Connected · your quests are saved securely.',false);srvSync();loadTemplates();}
+  else readyRes();
+}).catch(function(){srvMsg('Unable to connect to the quest server.',false);readyRes();});
+function setTab(tb){[].forEach.call(document.querySelectorAll('.panel'),function(p){p.classList.toggle('on',p.id==='tab-'+tb)});if(tb==='s')loadTemplates();
   [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===tb)});
   ev('pq-tab',{tab:tb==='h'?'hero':tb});window.scrollTo(0,0);}
 $('tabs').onclick=function(e){var tb=e.target.getAttribute('data-t');if(tb)setTab(tb);};
