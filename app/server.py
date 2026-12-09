@@ -685,8 +685,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", CORS)
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-        if ctype == "application/json":
-            self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-store")
         if getattr(self, "_cookie_header", None):
             self.send_header("Set-Cookie", self._cookie_header)
         self.end_headers()
